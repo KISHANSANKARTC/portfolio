@@ -107,3 +107,32 @@ export function initSpotlight(root) {
   root.addEventListener('pointermove', move)
   return () => root.removeEventListener('pointermove', move)
 }
+
+// 3D tilt toward the pointer. Uses the CSS `rotate` property (axis + angle),
+// so it composes with GSAP's `transform` instead of overwriting it.
+export function initTilt(root) {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {}
+  let current = null
+  const move = (e) => {
+    const el = e.target.closest('[data-tilt]')
+    if (current && current !== el) current.style.rotate = 'none'
+    current = el
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const nx = (e.clientX - r.left) / r.width - 0.5
+    const ny = (e.clientY - r.top) / r.height - 0.5
+    const mag = Math.hypot(nx, ny)
+    if (mag < 0.01) return
+    el.style.rotate = `${(-ny / mag).toFixed(3)} ${(nx / mag).toFixed(3)} 0 ${(mag * 9).toFixed(2)}deg`
+  }
+  const leave = () => {
+    if (current) current.style.rotate = 'none'
+    current = null
+  }
+  root.addEventListener('pointermove', move)
+  root.addEventListener('pointerleave', leave)
+  return () => {
+    root.removeEventListener('pointermove', move)
+    root.removeEventListener('pointerleave', leave)
+  }
+}

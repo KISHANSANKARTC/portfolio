@@ -2,9 +2,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile, experience, services, skills, education, certifications, marquee, stats, whyHire, steps } from './content.js'
-import { splitText, initCursor, initMagnetic, initSpotlight } from './fx.js'
+import { profile, experience, marquee, stats, architectures, expertise, approach, whyHire, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
+import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
+import Projects from './components/Projects.jsx'
+import Demos from './components/Demos.jsx'
+import Flow from './components/Flow.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const Scene = lazy(() => import('./components/Scene.jsx'))
@@ -15,21 +18,22 @@ const isLite = () =>
 
 const NAV = [
   ['about', 'About'],
-  ['why', 'Why me'],
-  ['services', 'Services'],
   ['experience', 'Experience'],
-  ['engine', 'Toolkit'],
+  ['projects', 'Projects'],
+  ['demos', 'AI demos'],
+  ['stack', 'Stack'],
+  ['why', 'Why me'],
   ['contact', 'Contact'],
 ]
 
-// short brand-style label for the work card, e.g. "Msquare Automation Solutions" → "Msquare"
-const shortName = (name) => name.replace(/\.ai$/i, '').split(' ')[0]
+const pad = (n) => String(n).padStart(2, '0')
 
 export default function App() {
   const root = useRef(null)
   const [lite] = useState(isLite)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [openService, setOpenService] = useState(0)
+  const [arch, setArch] = useState(0)
+  const [openJob, setOpenJob] = useState(0)
   const [showLoader] = useState(() => !prefersReducedMotion())
 
   useEffect(() => {
@@ -39,6 +43,7 @@ export default function App() {
     let raf
     if (!reduced) {
       lenis = new Lenis({ lerp: 0.085, smoothWheel: true })
+      scroll.lenis = lenis
       lenis.on('scroll', (e) => {
         ScrollTrigger.update()
         scroll.velocity = Math.abs(e.velocity)
@@ -51,32 +56,26 @@ export default function App() {
     }
 
     const bar = document.querySelector('.progress')
+    const nav = document.querySelector('.nav')
+    const hero = document.querySelector('.hero')
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       if (bar) bar.style.transform = `scaleX(${scroll.progress})`
-      // dark nav text while it sits over the white hero
-      const hero = document.querySelector('.hero')
-      document.querySelector('.nav')?.classList.toggle('on-light', !!hero && window.scrollY < hero.offsetHeight - 60)
+      nav?.classList.toggle('on-light', !!hero && window.scrollY < hero.offsetHeight - 60)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
     const ctx = gsap.context(() => {
-      // stat counters (also run under reduced motion, just instantly)
+      // stat counters (instant under reduced motion)
       gsap.utils.toArray('[data-count]').forEach((el) => {
         const end = Number(el.dataset.count)
-        const obj = { v: reduced ? end : 0 }
-        el.textContent = obj.v
-        if (reduced) return
-        gsap.to(obj, {
-          v: end,
-          duration: 1.6,
-          ease: 'power2.out',
-          snap: { v: 1 },
-          scrollTrigger: { trigger: el, start: 'top 85%' },
-          onUpdate: () => (el.textContent = obj.v),
-        })
+        const fmt = (v) => Math.round(v).toLocaleString('en-US')
+        if (reduced) return void (el.textContent = fmt(end))
+        const obj = { v: 0 }
+        el.textContent = '0'
+        gsap.to(obj, { v: end, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' }, onUpdate: () => (el.textContent = fmt(obj.v)) })
       })
       if (reduced) return
 
@@ -88,64 +87,50 @@ export default function App() {
           .timeline()
           .to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => (document.querySelector('.loader__n').textContent = Math.round(n.v)) })
           .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
-          .to('.loader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut', onComplete: () => { document.querySelector('.loader').style.display = 'none'; lenis?.start() } })
+          .to('.loader', {
+            yPercent: -100,
+            duration: 0.8,
+            ease: 'power4.inOut',
+            onComplete: () => {
+              document.querySelector('.loader').style.display = 'none'
+              lenis?.start()
+            },
+          })
       }
 
       // big headings reveal letter by letter
-      gsap.utils.toArray('[data-split]').forEach((el) => {
-        gsap.from(splitText(el), {
-          yPercent: 115,
-          rotate: 6,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.025,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: el, start: 'top 85%' },
-        })
+      gsap.utils.toArray('[data-split]:not(.quote)').forEach((el) => {
+        gsap.from(splitText(el), { yPercent: 115, rotate: 6, opacity: 0, duration: 0.9, stagger: 0.022, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 86%' } })
       })
-
-      // process line draws as you scroll through it
-      gsap.from('.steps__line i', { scaleX: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 75%', end: 'bottom 55%', scrub: true } })
-      gsap.utils.toArray('.steps__item').forEach((el, i) => {
-        gsap.from(el, { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: `top ${75 - i * 6}%` } })
-      })
-
+      // philosophy quote lights up letter by letter as you scroll
+      const quote = document.querySelector('.quote')
+      if (quote) {
+        gsap.fromTo(splitText(quote), { opacity: 0.15 }, { opacity: 1, stagger: 0.02, ease: 'none', scrollTrigger: { trigger: quote, start: 'top 85%', end: 'bottom 45%', scrub: true } })
+      }
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
-        gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 86%' } })
+        gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
       })
       gsap.utils.toArray('[data-stagger]').forEach((wrap) => {
-        gsap.from(wrap.children, {
-          y: 40,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: wrap, start: 'top 84%' },
-        })
+        gsap.from(wrap.children, { y: 50, opacity: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: wrap, start: 'top 86%' } })
       })
-      // work rows slide in from their side
-      gsap.utils.toArray('.work__row').forEach((row, i) => {
-        gsap.from(row.querySelector('.work__visual'), {
-          x: i % 2 ? 120 : -120,
-          rotateY: i % 2 ? -18 : 18,
-          opacity: 0,
-          duration: 1.2,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: row, start: 'top 80%' },
-        })
+      // career rows slide in from alternating sides
+      gsap.utils.toArray('.job').forEach((row, i) => {
+        gsap.from(row, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 88%' } })
       })
-      // hero: name rises, portrait lifts, then everything parallaxes out
+      // approach timeline line draws with scroll
+      gsap.from('.steps__line i', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 70%', end: 'bottom 60%', scrub: true } })
+      // hero
       gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
       gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
       gsap.from('.hero__foot > *, .hero__bar', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: intro + 0.8, ease: 'power3.out' })
       gsap.to('.hero__word span', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
       gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      // giant footer name scrubs in
+      // giant footer name
       gsap.from('.giant span', { yPercent: 100, ease: 'none', stagger: 0.04, scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: true } })
     }, root)
 
     const offs = [initSpotlight(root.current)]
-    if (!reduced) offs.push(initCursor(), initMagnetic(root.current))
+    if (!reduced) offs.push(initCursor(), initMagnetic(root.current), initTilt(root.current))
     document.fonts?.ready.then(() => ScrollTrigger.refresh())
 
     return () => {
@@ -154,13 +139,17 @@ export default function App() {
       window.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(raf)
       lenis?.destroy()
+      scroll.lenis = null
     }
   }, [])
 
   const go = (id) => (e) => {
     e.preventDefault()
     setMenuOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    const el = document.getElementById(id)
+    if (!el) return
+    if (scroll.lenis) scroll.lenis.scrollTo(el, { offset: -20 })
+    else el.scrollIntoView()
   }
 
   const heroMove = (e) => {
@@ -185,7 +174,7 @@ export default function App() {
       <div className="progress" aria-hidden="true" />
       {showLoader && (
         <div className="loader" aria-hidden="true">
-          <span className="loader__name">{profile.name} — {profile.role}</span>
+          <span className="loader__name">{profile.name} — {profile.titles.join(' · ')}</span>
           <span className="loader__n">0</span>
         </div>
       )}
@@ -201,17 +190,15 @@ export default function App() {
           {menuOpen ? 'Close' : 'Menu'}
         </button>
         <nav id="menu" className={menuOpen ? 'open' : ''} aria-label="Primary">
-          {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} onClick={go(id)}>{label}</a>
-          ))}
+          {NAV.map(([id, label]) => <a key={id} href={`#${id}`} onClick={go(id)}>{label}</a>)}
         </nav>
       </header>
 
       <main id="main">
-        {/* ── Hero ───────────────────────────────────────── */}
+        {/* 1 ── Hero ─────────────────────────────────────── */}
         <section id="top" className="hero" onPointerMove={heroMove} onPointerLeave={heroLeave}>
           <div className="hero__halo" aria-hidden="true" />
-          <h1 className="hero__word chrome" aria-label={`${profile.name}, ${profile.role}`}>
+          <h1 className="hero__word chrome" aria-label={`${profile.name} — ${profile.titles.join(', ')}`}>
             <span aria-hidden="true">{first}</span>
           </h1>
           <div className="hero__fig">
@@ -220,9 +207,9 @@ export default function App() {
           <div className="hero__foot">
             <div className="hero__role">
               <p><b>AI Automation</b> <i>Engineer</i></p>
-              <span className="muted">@ {profile.company}</span>
+              <span className="muted">Agentic AI Developer · Voice AI Specialist</span>
             </div>
-            <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Contact <span aria-hidden="true">↗</span></a>
+            <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Hire me <span aria-hidden="true">↗</span></a>
           </div>
           <div className="hero__bar" aria-hidden="true">
             <span>● Open to new roles & projects</span>
@@ -231,126 +218,26 @@ export default function App() {
           </div>
         </section>
 
-        {/* ── Intro ──────────────────────────────────────── */}
+        {/* 2 ── Intro ────────────────────────────────────── */}
         <section id="about" className="intro">
           <div className="intro__head">
-            <span className="eyebrow">01 — About me</span>
+            <span className="eyebrow">01 — Who I am</span>
             <h2 className="chrome big" data-split>Intro</h2>
             <p className="intro__lead" data-reveal>
-              I turn slow, manual business processes into <span className="lime">AI-powered systems that run themselves.</span>
+              I engineer <span className="lime">AI systems that run business operations</span> — agents, voice AI and automation at scale.
             </p>
           </div>
           <div className="glass intro__card" data-spot data-stagger>
-            <p>
-              Hey, I'm <b>{first}</b> — an <b className="lime">{profile.role}</b> at {profile.company} with 3+ years turning
-              manual business processes into intelligent, automated systems.
-            </p>
-            {profile.about.slice(1).map((p, i) => <p key={i}>{p}</p>)}
-            <p>
-              <b>Education:</b> {education[0].degree}, {education[0].school} ({education[0].period}).
-            </p>
-            <a className="link" href="#contact" onClick={go('contact')}>Work with me ↗</a>
+            {profile.intro.map((p, i) => <p key={i}>{p}</p>)}
+            <a className="link" href="#projects" onClick={go('projects')}>See my work ↗</a>
           </div>
         </section>
 
         <div className="ticker" aria-hidden="true">
-          <div className="ticker__track">
-            {[...ticker, ...ticker].map((m, i) => <span key={i}>{m}<i>✦</i></span>)}
-          </div>
+          <div className="ticker__track">{[...ticker, ...ticker].map((m, i) => <span key={i}>{m}<i>✦</i></span>)}</div>
         </div>
 
-        {/* ── Why hire me ─────────────────────────────────── */}
-        <section id="why" className="block">
-          <div className="block__head split">
-            <h2 className="big" data-split><span className="white">Why hire</span><br /><span className="chrome">Kishan?</span></h2>
-            <p className="muted" data-reveal>What a team gets when I join: someone who connects AI to the systems you already run — and ships it.</p>
-          </div>
-          <div className="why" data-stagger>
-            {whyHire.map((w, i) => (
-              <article className="why__card glass" data-spot key={w.title}>
-                <span className="why__n">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
-                <span className="why__proof">✦ {w.proof}</span>
-              </article>
-            ))}
-          </div>
-
-          <div className="steps">
-            <h3 className="steps__title eyebrow">How I work</h3>
-            <div className="steps__line" aria-hidden="true"><i /></div>
-            <ol className="steps__list">
-              {steps.map((st, i) => (
-                <li className="steps__item" key={st.step}>
-                  <span className="steps__dot" aria-hidden="true">{i + 1}</span>
-                  <h4>{st.step}</h4>
-                  <p>{st.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ── Services accordion ─────────────────────────── */}
-        <section id="services" className="block">
-          <div className="block__head">
-            <span className="eyebrow">What I can do</span>
-            <h2 className="chrome big right" data-split>What I<br />can do</h2>
-          </div>
-          <ul className="acc">
-            {services.map((s, i) => {
-              const open = openService === i
-              return (
-                <li key={s.title} className={open ? 'is-open' : ''}>
-                  <button aria-expanded={open} aria-controls={`svc-${i}`} onClick={() => setOpenService(open ? -1 : i)}>
-                    <span className="acc__n">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="acc__t">{s.title}</span>
-                    <span className="acc__i" aria-hidden="true">{open ? '−' : '+'}</span>
-                  </button>
-                  <div id={`svc-${i}`} className="acc__panel" role="region" hidden={!open}>
-                    <p>{s.description}</p>
-                    <ul className="tags">{s.tools.map((t) => <li key={t}>{t}</li>)}</ul>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-
-        {/* ── Experience as "selected work" rows ─────────── */}
-        <section id="experience" className="block">
-          <div className="block__head split">
-            <h2 className="big" data-split><span className="white">Selected</span> <span className="chrome">Journey.</span></h2>
-            <p className="muted" data-reveal>Where I've designed and shipped automations, agents and AI systems — from Kerala to Dubai.</p>
-          </div>
-          <div className="work">
-            {experience.map((x, i) => (
-              <article className="work__row" key={x.company + x.period}>
-                <div className="work__visual glass" aria-hidden="true">
-                  <span className="work__mono chrome">{shortName(x.company)}</span>
-                  <svg className="flow" viewBox="0 0 300 80">
-                    <path d="M30 40 C 90 0, 120 80, 150 40 S 230 0, 270 40" />
-                    <circle cx="30" cy="40" r="7" /><circle cx="150" cy="40" r="7" /><circle cx="270" cy="40" r="7" />
-                  </svg>
-                  <span className="work__period">{x.period}</span>
-                </div>
-                <div className="work__text">
-                  <span className="eyebrow">{String(i + 1).padStart(2, '0')} — {x.place || 'Community'}</span>
-                  <h3>{x.company}</h3>
-                  <p className="work__role">{x.role}</p>
-                  {x.period.includes('Present') && <span className="pill">Current role ●</span>}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Stats + toolkit ────────────────────────────── */}
-        <section id="engine" className="block">
-          <div className="block__head split">
-            <h2 className="big" data-split><span className="white">Inside the</span><br /><span className="chrome">AI engine.</span></h2>
-            <p className="muted" data-reveal>The numbers and the stack behind the workflows, agents and voice assistants I build.</p>
-          </div>
+        <section className="block block--tight" aria-label="Highlights">
           <div className="stats" data-stagger>
             {stats.map((s) => (
               <div className="stat glass" data-spot key={s.label}>
@@ -359,40 +246,165 @@ export default function App() {
               </div>
             ))}
           </div>
-          <div className="toolkit">
-            <div className="glass">
-              <h3>Toolkit</h3>
-              <ul className="tags" data-stagger>{skills.map((s) => <li key={s}>{s}</li>)}</ul>
-            </div>
-            <div className="glass">
-              <h3>Certifications</h3>
-              <ul className="certs" data-stagger>{certifications.map((c) => <li key={c}>{c}</li>)}</ul>
+          <blockquote className="quote" data-split>“{profile.philosophy}”</blockquote>
+        </section>
+
+        {/* 3 ── Experience ───────────────────────────────── */}
+        <section id="experience" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">Career</span><br /><span className="chrome">Journey.</span></h2>
+            <p className="muted" data-reveal>From client automation projects in Kerala to AI recruitment systems and voice agents in Dubai.</p>
+          </div>
+          <ol className="jobs">
+            {experience.map((x, i) => {
+              const open = openJob === i
+              return (
+                <li key={x.company} className={`job glass ${open ? 'is-open' : ''}`} data-spot>
+                  <button className="job__head" aria-expanded={open} aria-controls={`job-${i}`} onClick={() => setOpenJob(open ? -1 : i)}>
+                    <span className="job__n">{pad(i + 1)}</span>
+                    <span className="job__main">
+                      <span className="job__company">{x.company}</span>
+                      <span className="job__role">{x.role}</span>
+                    </span>
+                    <span className="job__meta">
+                      <span>{x.period}</span>
+                      <span className="muted">{x.place}</span>
+                    </span>
+                    <span className="job__i" aria-hidden="true">{open ? '−' : '+'}</span>
+                  </button>
+                  <div id={`job-${i}`} className="job__body" hidden={!open}>
+                    <p>{x.summary}</p>
+                    <ul>{x.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+
+        {/* 4 ── Projects ─────────────────────────────────── */}
+        <section id="projects" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">Featured</span><br /><span className="chrome">Work.</span></h2>
+            <p className="muted" data-reveal>Seven major projects and implementations. Open any card for the full case study — problem, architecture, stack and my role.</p>
+          </div>
+          <Projects />
+        </section>
+
+        {/* 5 ── AI demos ─────────────────────────────────── */}
+        <section id="demos" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">AI agents</span><br /><span className="chrome">& voice AI.</span></h2>
+            <p className="muted" data-reveal>How Sara runs a screening call and how an agent works through a task with tools and a human checkpoint.</p>
+          </div>
+          <Demos />
+        </section>
+
+        {/* 6 ── Architecture ─────────────────────────────── */}
+        <section id="architecture" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">Under</span><br /><span className="chrome">the hood.</span></h2>
+            <p className="muted" data-reveal>Production automation is more than one successful run. Every system is designed for reliability: retries, fallbacks and human approval.</p>
+          </div>
+          <div className="tabs" role="tablist" aria-label="Architecture examples">
+            {architectures.map((a, i) => (
+              <button key={a.title} role="tab" aria-selected={arch === i} className={arch === i ? 'is-on' : ''} onClick={() => setArch(i)}>
+                {a.title.split(' — ')[0]}
+              </button>
+            ))}
+          </div>
+          <div className="arch glass" role="tabpanel">
+            <Flow key={arch} flow={architectures[arch]} />
+          </div>
+        </section>
+
+        {/* 7 ── Stack ────────────────────────────────────── */}
+        <section id="stack" className="block">
+          <div className="block__head">
+            <span className="eyebrow">Technical expertise</span>
+            <h2 className="chrome big right" data-split>The stack.</h2>
+          </div>
+          <div className="stack" data-stagger>
+            {expertise.map((g, i) => (
+              <div className="stack__group glass" data-spot key={g.area}>
+                <span className="stack__n">{pad(i + 1)}</span>
+                <h3>{g.area}</h3>
+                <ul className="tags">{g.items.map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+
+          {/* 8 ── Credentials ─────────────────────────────── */}
+          <div className="creds" data-stagger>
+            {certifications.map((c) => (
+              <div className="cred glass" data-spot key={c.name}>
+                <span className="eyebrow">Certification</span>
+                <h3>{c.name}</h3>
+                <p className="muted">{c.note}</p>
+              </div>
+            ))}
+            <div className="cred glass" data-spot>
+              <span className="eyebrow">Education</span>
+              <h3>{education.degree}</h3>
+              <p className="muted">{education.school} · Graduated {education.year}</p>
             </div>
           </div>
         </section>
 
-        {/* ── Contact ────────────────────────────────────── */}
+        {/* 9 ── Approach ─────────────────────────────────── */}
+        <section id="approach" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">How I</span><br /><span className="chrome">solve it.</span></h2>
+            <p className="muted" data-reveal>I don’t treat automation as connecting one app to another. I treat it as an engineering problem.</p>
+          </div>
+          <div className="steps">
+            <div className="steps__line" aria-hidden="true"><i /></div>
+            <ol className="steps__list">
+              {approach.map((st, i) => (
+                <li className="steps__item" key={st} data-reveal>
+                  <span className="steps__dot">{pad(i + 1)}</span>
+                  <p>{st}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 10 ── Why hire me ─────────────────────────────── */}
+        <section id="why" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">Why hire</span><br /><span className="chrome">Kishan?</span></h2>
+            <p className="muted" data-reveal>Eight reasons teams bring me in to design, build and run their AI systems.</p>
+          </div>
+          <div className="why" data-stagger>
+            {whyHire.map((w, i) => (
+              <article className="why__card glass" data-spot key={w.title}>
+                <span className="why__n">{pad(i + 1)}</span>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 11 ── Contact ─────────────────────────────────── */}
         <section id="contact" className="contact">
-          <h2 className="big chrome" data-split>Get in touch.</h2>
-          <p className="muted" data-reveal>Have a process that should run itself? Let's automate it.</p>
+          <p className="statement" data-reveal>{profile.statement}</p>
+          <h2 className="big chrome" data-split>Let’s build it.</h2>
           <a className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email}</a>
           <div className="contact__row" data-stagger>
-            <a className="btn" data-magnetic href={`mailto:${profile.email}?subject=Let's%20build%20something`}>Send a message ↗</a>
-            {profile.links.map((l) => (
-              <a key={l.label} className="round" data-magnetic href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
-            ))}
+            <a className="btn" data-magnetic href={`mailto:${profile.email}?subject=Let's%20talk%20about%20AI%20automation`}>Send a message ↗</a>
+            {profile.links.map((l) => <a key={l.label} className="round" data-magnetic href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
           </div>
         </section>
 
         <footer className="foot">
           <div className="foot__row">
             <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span>{profile.role} · {profile.location}</span>
+            <span>{profile.titles.join(' · ')}</span>
             <a href="#top" onClick={go('top')}>Back to top ↑</a>
           </div>
-          <div className="giant chrome" aria-hidden="true">
-            {'KISHAN'.split('').map((c, i) => <span key={i}>{c}</span>)}
-          </div>
+          <div className="giant chrome" aria-hidden="true">{'KISHAN'.split('').map((c, i) => <span key={i}>{c}</span>)}</div>
         </footer>
       </main>
     </div>
