@@ -84,19 +84,6 @@ export const experience = [
 
 // Architecture diagrams: nodes on a 1000×420 canvas, edges between node ids.
 const flows = {
-  onyx: {
-    title: 'Onyx AI — recruitment pipeline',
-    nodes: [
-      { id: 'in', x: 40, y: 70, label: 'Jobs & candidates', sub: 'Sourcing · ATS' },
-      { id: 'cv', x: 290, y: 70, label: 'CV processing', sub: 'n8n · LLM parsing' },
-      { id: 'score', x: 540, y: 70, label: 'Scoring & ranking', sub: 'Claude · OpenAI' },
-      { id: 'sara', x: 790, y: 70, label: 'Sara voice interview', sub: 'Vapi' },
-      { id: 'comms', x: 540, y: 270, label: 'Scheduling & comms', sub: 'Make.com · webhooks' },
-      { id: 'rec', x: 790, y: 270, label: 'Recruiter review', sub: 'Human-in-the-loop' },
-      { id: 'db', x: 290, y: 270, label: 'Shortlist & ATS', sub: 'Supabase · React' },
-    ],
-    edges: [['in', 'cv'], ['cv', 'score'], ['score', 'sara'], ['score', 'comms'], ['sara', 'rec'], ['rec', 'db'], ['comms', 'db']],
-  },
   agent: {
     title: 'Agentic AI — tool-calling loop',
     nodes: [
@@ -123,7 +110,7 @@ const flows = {
     edges: [['ev', 'hook'], ['hook', 'route'], ['route', 'doc'], ['doc', 'sync'], ['route', 'mon'], ['mon', 'route']],
   },
 }
-export const architectures = [flows.onyx, flows.agent, flows.workflow]
+export const architectures = [flows.agent, flows.workflow]
 
 export const projects = [
   {
@@ -154,7 +141,6 @@ export const projects = [
       'Voice AI integrated with recruitment processes.',
       'Frontend, backend and automation platforms working together.',
     ],
-    flow: flows.onyx,
   },
   {
     id: 'sara',

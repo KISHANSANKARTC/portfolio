@@ -361,3 +361,6 @@ html.modal-open { overflow: hidden; }
   .arch, .case__flow { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .arch .flow-fig svg, .case__flow .flow-fig svg { min-width: 680px; }
 }
+
+.proj__caps { display: flex; flex-wrap: wrap; gap: .5rem; margin: auto 0 .6rem; max-width: 40rem; }
+.proj__caps span { font-size: .8rem; padding: .45rem .95rem; border-radius: 99px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #d6d6da; }

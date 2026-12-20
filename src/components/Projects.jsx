@@ -110,7 +110,7 @@ export default function Projects() {
             <span className="proj__cat">{p.category.slice(0, 2).join(' · ')}</span>
             <span className="proj__title">{p.title}</span>
             <span className="proj__sub">{p.subtitle}</span>
-            {p.flagship && p.flow && <span className="proj__flow" aria-hidden="true"><Flow flow={p.flow} compact /></span>}
+            {p.flagship && <span className="proj__caps">{p.capabilities.map((c) => <span key={c}>{c}</span>)}</span>}
             <span className="proj__stack">{p.stack.slice(0, p.flagship ? 8 : 4).join(' · ')}</span>
             <span className="proj__cta">View case study <span aria-hidden="true">→</span></span>
           </button>
