@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, experience, marquee, stats, architectures, expertise, approach, whyHire, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
-import Projects from './components/Projects.jsx'
+import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 
@@ -62,7 +62,8 @@ export default function App() {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       if (bar) bar.style.transform = `scaleX(${scroll.progress})`
-      nav?.classList.toggle('on-light', !!hero && window.scrollY < hero.offsetHeight - 60)
+      const ar = document.querySelector('.archive')?.getBoundingClientRect()
+      nav?.classList.toggle('on-light', (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40))
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -286,10 +287,10 @@ export default function App() {
         <section id="projects" className="block">
           <div className="block__head split">
             <h2 className="big" data-split><span className="white">Featured</span><br /><span className="chrome">Work.</span></h2>
-            <p className="muted" data-reveal>Seven major projects and implementations. Open any card for the full case study — problem, architecture, stack and my role.</p>
+            <p className="muted" data-reveal>Seven major projects, shelved like an archive. Drag or use the arrows, then click the cover to open the full case study.</p>
           </div>
-          <Projects />
         </section>
+        <Archive />
 
         {/* 5 ── AI demos ─────────────────────────────────── */}
         <section id="demos" className="block">

@@ -39,6 +39,7 @@ export function initCursor() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {}
   const dot = document.createElement('div')
   dot.className = 'cursor'
+  dot.innerHTML = '<span class="cursor__lbl">Open<br />case</span>'
   document.body.append(dot)
   let x = innerWidth / 2
   let y = innerHeight / 2
@@ -55,6 +56,9 @@ export function initCursor() {
     cx += (x - cx) * 0.2
     cy += (y - cy) * 0.2
     dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`
+    const mode = document.body.dataset.cursor
+    dot.classList.toggle('is-open', mode === 'open')
+    dot.classList.toggle('is-spine', mode === 'spine')
     raf = requestAnimationFrame(tick)
   }
   const leave = () => dot.classList.add('is-gone')
