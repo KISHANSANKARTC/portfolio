@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, experience, services, skills, education, certifications, marquee } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
+import Transform from './components/Transform.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const Scene = lazy(() => import('./components/Scene.jsx'))
@@ -157,6 +158,8 @@ export default function App() {
             {[...marquee, ...marquee, ...marquee, ...marquee].map((m, i) => <span key={i}>{m} <i>✦</i></span>)}
           </div>
         </div>
+
+        <Transform />
 
         <section id="about" className="panel panel--right">
           <div className="card" data-reveal>
