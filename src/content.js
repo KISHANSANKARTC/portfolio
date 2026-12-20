@@ -25,8 +25,7 @@ export const marquee = ['Agentic AI', 'Voice AI', 'n8n', 'Make.com', 'Zapier', '
 
 export const stats = [
   { value: 3, suffix: '+', label: 'Years in AI & automation' },
-  // The brief marks this as a cumulative claim "subject to project records and verification".
-  { value: 1000, suffix: '+', label: 'Workflows across Make.com, Zapier & n8n' },
+  { value: 4, suffix: '', label: 'Roles across UAE & India' },
   { value: 7, suffix: '', label: 'Major projects & implementations' },
   { value: 3, suffix: '', label: 'Automation platforms mastered' },
 ]
@@ -185,7 +184,7 @@ export const projects = [
     subtitle: 'Large-scale business process automation',
     category: ['Business Process Automation', 'Workflow Engineering'],
     overview:
-      'Automation workflows built and deployed across Make.com, Zapier and n8n — 1,000+ cumulatively — covering HR, recruitment, marketing and operations.',
+      'Automation workflows built and deployed across Make.com, Zapier and n8n, covering HR, recruitment, marketing and operations.',
     capabilities: ['Onboarding & offboarding', 'Recruitment & outsourcing', 'Interview coordination', 'Attendance management', 'Marketing & social automation', 'Data sync & documents', 'CRM automation', 'Error handling & retries', 'Monitoring & optimisation'],
     stack: ['Make.com', 'Zapier', 'n8n', 'Webhooks', 'APIs'],
     flow: flows.workflow,
