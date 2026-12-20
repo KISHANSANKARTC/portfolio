@@ -130,3 +130,22 @@ h2 em { font-style: normal; color: transparent; -webkit-text-stroke: 1.5px var(-
 .chips li:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px rgba(198, 255, 0, .3); }
 .eyebrow { color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
+
+/* ── Hero: layered 3D portrait ─────────────────────────────── */
+.hero { --px: 0; --py: 0; display: block; padding: 0; overflow: hidden; perspective: 1400px; }
+.hero__loc { position: absolute; top: 6.2rem; left: clamp(1.2rem, 6vw, 6rem); z-index: 4; }
+.hero__title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; text-align: center; margin: 0; font-size: clamp(4rem, 17vw, 18rem); line-height: .82; top: 43%; transform: translate3d(calc(var(--px) * -26px), calc(-50% + var(--py) * -14px), 0); transition: transform .25s ease-out; will-change: transform; }
+.hero__title em:first-child span { color: transparent; -webkit-text-stroke: 2px var(--accent); }
+.hero__title em:last-child span { background: linear-gradient(100deg, var(--accent) 10%, var(--pink) 55%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero__glow { position: absolute; z-index: 1; left: 50%; bottom: -10%; width: min(70vw, 52rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 43, 214, .55), rgba(0, 240, 255, .25) 45%, transparent 68%); filter: blur(30px); transform: translate3d(calc(-50% + var(--px) * 18px), calc(var(--py) * 10px), 0); transition: transform .3s ease-out; }
+.hero__me { position: absolute; z-index: 2; left: 50%; bottom: 0; height: min(92vh, 62rem); width: auto; max-width: 90vw; object-fit: contain; transform-origin: 50% 90%; transform: translateX(-50%) rotateY(calc(var(--px) * 9deg)) rotateX(calc(var(--py) * -4deg)) translate3d(calc(var(--px) * 14px), 0, 60px); transition: transform .25s ease-out; filter: drop-shadow(0 0 28px rgba(198, 255, 0, .35)) drop-shadow(0 30px 40px rgba(0, 0, 0, .6)); will-change: transform; user-select: none; -webkit-user-drag: none; }
+.hero__meta { position: absolute; z-index: 4; left: clamp(1.2rem, 6vw, 6rem); bottom: 4.5rem; max-width: 22rem; gap: .5rem; font-size: 1rem; text-shadow: 0 2px 14px #000; }
+.hero__meta p:first-child { font-size: 1.15rem; }
+.hero__scroll { z-index: 4; }
+@media (max-width: 768px) {
+  .hero__title { font-size: 24vw; top: 34%; }
+  .hero__me { height: 66vh; }
+  .hero__meta { bottom: 4.5rem; max-width: calc(100vw - 2.4rem); text-shadow: 0 2px 12px #000; }
+  .hero__meta .muted { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hero__title, .hero__me, .hero__glow { transition: none; } }

@@ -80,6 +80,9 @@ export default function App() {
           scrollTrigger: { trigger: wrap, start: 'top 82%' },
         })
       })
+      gsap.to('.hero__me', { yPercent: 8, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to('.hero__title', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.from('.hero__me', { opacity: 0, y: 80, duration: 1.4, ease: 'expo.out', delay: 0.4 })
       gsap.from('.hero__title span', { yPercent: 110, duration: 1.3, stagger: 0.12, ease: 'expo.out', delay: 0.2 })
       gsap.from('.hero__meta > *', { y: 20, opacity: 0, duration: 1, stagger: 0.1, delay: 0.8, ease: 'power3.out' })
     }, root)
@@ -97,6 +100,18 @@ export default function App() {
     e.preventDefault()
     setMenuOpen(false)
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
+
+  const heroMove = (e) => {
+    if (prefersReducedMotion() || e.pointerType === 'touch') return
+    const el = e.currentTarget
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
+    el.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
+  }
+  const heroLeave = (e) => {
+    e.currentTarget.style.setProperty('--px', 0)
+    e.currentTarget.style.setProperty('--py', 0)
   }
 
   const [first, ...rest] = profile.name.split(' ')
@@ -121,12 +136,14 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section id="top" className="hero">
-          <p className="eyebrow">{profile.location}</p>
+        <section id="top" className="hero" onPointerMove={heroMove} onPointerLeave={heroLeave}>
+          <p className="eyebrow hero__loc">{profile.location}</p>
           <h1 className="hero__title" aria-label={profile.name}>
             <em aria-hidden="true"><span>{first}</span></em>
             <em aria-hidden="true"><span>{rest.join(' ')}</span></em>
           </h1>
+          <div className="hero__glow" aria-hidden="true" />
+          <img className="hero__me" src={`${import.meta.env.BASE_URL}kishan.png`} alt={`Portrait of ${profile.name}`} width="502" height="1039" fetchpriority="high" />
           <div className="hero__meta">
             <p>{profile.role} <span className="muted">@ {profile.company}</span></p>
             <p className="muted">{profile.tagline}</p>
