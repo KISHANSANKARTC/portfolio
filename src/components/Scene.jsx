@@ -5,11 +5,11 @@ import * as THREE from 'three'
 import { scroll, prefersReducedMotion } from '../scroll.js'
 
 const STOPS = [
-  { pos: [0, 0, 6], look: [0, 0, 0], color: '#c6ff00' },
-  { pos: [-3.2, 0.6, 5], look: [0, 0, 0], color: '#00f0ff' },
-  { pos: [3.2, -0.6, 5], look: [0, 0, 0], color: '#ff2bd6' },
-  { pos: [0, 2.4, 6.5], look: [0, 0, 0], color: '#c6ff00' },
-  { pos: [0, 0, 3.6], look: [0, 0, 0], color: '#c6ff00' },
+  { pos: [0, 0, 6], look: [0, 0, 0], color: '#d4ff1a' },
+  { pos: [-3.2, 0.6, 5], look: [0, 0, 0], color: '#9bb81a' },
+  { pos: [3.2, -0.6, 5], look: [0, 0, 0], color: '#f4f3ee' },
+  { pos: [0, 2.4, 6.5], look: [0, 0, 0], color: '#d4ff1a' },
+  { pos: [0, 0, 3.6], look: [0, 0, 0], color: '#d4ff1a' },
 ]
 
 const lerp = THREE.MathUtils.lerp
@@ -63,7 +63,7 @@ function Hero() {
         <torusKnotGeometry args={[1.05, 0.38, 320, 48, 2, 3]} />
         <meshPhysicalMaterial
           ref={mat}
-          color="#c6ff00"
+          color="#d4ff1a"
           metalness={0.92}
           roughness={0.2}
           clearcoat={1}
@@ -103,7 +103,7 @@ function Orbiters({ count }) {
       {items.map((d, n) => (
         <mesh key={n} position={[d.r, d.y, 0]}>
           <octahedronGeometry args={[d.z * 3, 0]} />
-          <meshStandardMaterial color="#ffffff" emissive="#c6ff00" emissiveIntensity={0.6} roughness={0.3} metalness={0.8} />
+          <meshStandardMaterial color="#ffffff" emissive="#d4ff1a" emissiveIntensity={0.6} roughness={0.3} metalness={0.8} />
         </mesh>
       ))}
     </group>
@@ -120,7 +120,7 @@ function Rings() {
   })
   return (
     <group ref={g}>
-      {[['#c6ff00', 2.5], ['#ff2bd6', 3.1], ['#00f0ff', 3.7]].map(([c, r], i) => (
+      {[['#d4ff1a', 2.5], ['#f4f3ee', 3.1], ['#9bb81a', 3.7]].map(([c, r], i) => (
         <mesh key={i} rotation={[i * 0.9, i * 0.5, 0]}>
           <torusGeometry args={[r, 0.012, 8, 160]} />
           <meshBasicMaterial color={c} toneMapped={false} transparent opacity={0.55} />
@@ -138,19 +138,19 @@ export default function Scene({ lite }) {
         dpr={lite ? [1, 1.25] : [1, 2]}
         gl={{ antialias: !lite, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#12002b']} />
-        <fog attach="fog" args={['#12002b', 8, 22]} />
+        <color attach="background" args={['#20231a']} />
+        <fog attach="fog" args={['#20231a', 10, 30]} />
         <ambientLight intensity={0.25} />
         <directionalLight position={[4, 5, 3]} intensity={2.2} color="#ffffff" />
-        <pointLight position={[-4, -2, 2]} intensity={25} color="#ff2bd6" />
-        <pointLight position={[4, 2, -2]} intensity={25} color="#00f0ff" />
+        <pointLight position={[-4, -2, 2]} intensity={25} color="#f4f3ee" />
+        <pointLight position={[4, 2, -2]} intensity={25} color="#9bb81a" />
         <Stars radius={60} depth={40} count={lite ? 900 : 2800} factor={3} fade speed={0.4} />
         <Environment resolution={256} frames={1}>
           <Lightformer form="rect" intensity={6} color="#ffffff" position={[0, 5, -4]} scale={[14, 4, 1]} />
-          <Lightformer form="ring" intensity={5} color="#c6ff00" position={[0, 0, 6]} scale={8} />
+          <Lightformer form="ring" intensity={5} color="#d4ff1a" position={[0, 0, 6]} scale={8} />
           <Lightformer form="rect" intensity={4} color="#ffffff" position={[0, -5, 2]} scale={[12, 2, 1]} />
-          <Lightformer form="rect" intensity={5} color="#ff2bd6" position={[-6, 0, 2]} scale={[2, 8, 1]} />
-          <Lightformer form="rect" intensity={5} color="#00f0ff" position={[6, 0, 2]} scale={[2, 8, 1]} />
+          <Lightformer form="rect" intensity={5} color="#f4f3ee" position={[-6, 0, 2]} scale={[2, 8, 1]} />
+          <Lightformer form="rect" intensity={5} color="#9bb81a" position={[6, 0, 2]} scale={[2, 8, 1]} />
         </Environment>
         <Hero />
         <Rings />

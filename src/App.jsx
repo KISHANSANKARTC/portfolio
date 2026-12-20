@@ -143,7 +143,7 @@ export default function App() {
             <em aria-hidden="true"><span>{rest.join(' ')}</span></em>
           </h1>
           <div className="hero__glow" aria-hidden="true" />
-          <img className="hero__me" src={`${import.meta.env.BASE_URL}kishan.png`} alt={`Portrait of ${profile.name}`} width="502" height="1039" fetchpriority="high" />
+          <img className="hero__me" src={`${import.meta.env.BASE_URL}kishan.png`} alt={`Portrait of ${profile.name}`} width="373" height="741" fetchpriority="high" />
           <div className="hero__meta">
             <p>{profile.role} <span className="muted">@ {profile.company}</span></p>
             <p className="muted">{profile.tagline}</p>
