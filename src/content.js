@@ -20,13 +20,20 @@ export const profile = {
 export const marquee = ['AI Agents', 'Voice AI', 'n8n', 'Make.com', 'LLM Integration', 'Zapier', 'Agentic AI', 'APIs & Webhooks']
 
 export const services = [
-  { title: 'AI Automation', description: 'End-to-end workflows with Make.com, n8n and Zapier across business operations.' },
-  { title: 'AI Agents', description: 'Agents that understand tasks, use tools and automate business processes.' },
-  { title: 'Voice AI', description: 'Conversational voice agents built with Vapi and modern AI models.' },
-  { title: 'LLM Integration', description: 'OpenAI, GPT and Claude wired into real-world business applications.' },
-  { title: 'API Integrations', description: 'REST APIs, webhooks and third-party services connecting your platforms.' },
-  { title: 'App Development', description: 'AI-powered apps with Lovable, Bubble.io, Supabase and more.' },
-  { title: 'CRM Automation', description: 'HubSpot, Monday.com, Airtable and other business platforms.' },
+  { title: 'AI Automation', description: 'End-to-end workflows with Make.com, n8n and Zapier across business operations.', tools: ['Make.com', 'n8n', 'Zapier'] },
+  { title: 'AI Agents', description: 'Agents that understand tasks, use tools and automate business processes.', tools: ['OpenAI', 'Claude', 'n8n'] },
+  { title: 'Voice AI', description: 'Conversational voice agents built with Vapi and modern AI models.', tools: ['Vapi', 'OpenAI'] },
+  { title: 'LLM Integration', description: 'OpenAI, GPT and Claude wired into real-world business applications.', tools: ['OpenAI', 'GPT', 'Claude'] },
+  { title: 'API Integrations', description: 'REST APIs, webhooks and third-party services connecting your platforms.', tools: ['REST APIs', 'Webhooks', 'Python', 'JavaScript'] },
+  { title: 'App Development', description: 'AI-powered apps with Lovable, Bubble.io, Supabase and more.', tools: ['Lovable', 'Bubble.io', 'Supabase'] },
+  { title: 'CRM Automation', description: 'HubSpot, Monday.com, Airtable and other business platforms.', tools: ['HubSpot', 'Monday.com', 'Airtable'] },
+]
+
+export const stats = [
+  { value: 3, suffix: '+', label: 'Years building automations' },
+  { value: 6, suffix: '', label: 'Roles across UAE & India' },
+  { value: 15, suffix: '+', label: 'Tools & platforms' },
+  { value: 5, suffix: '', label: 'Certifications' },
 ]
 
 export const experience = [

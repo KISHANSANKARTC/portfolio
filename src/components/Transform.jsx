@@ -81,7 +81,7 @@ export default function Transform() {
       ctx.restore()
 
       // 2) the AI version above the scan line
-      ctx.font = `700 ${CELL + 2}px "Space Grotesk", monospace`
+      ctx.font = `700 ${CELL + 2}px "Inter Tight", monospace`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       for (const c of cells) {
