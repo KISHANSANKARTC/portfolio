@@ -49,7 +49,7 @@ function SaraDemo() {
         </div>
         <div>
           <h3>Sara · AI voice recruiter</h3>
-          <p className="muted">Vapi · LLM · structured interview output</p>
+          <p className="muted">In-house calling system · LLM · structured output</p>
         </div>
         <span className={`live ${done ? 'is-done' : ''}`}>{done ? 'Call ended' : '● Live'}</span>
       </header>

@@ -5,8 +5,9 @@
   --line: rgba(255, 255, 255, 0.09);
   --glass: rgba(22, 22, 24, 0.72);
   --accent: #d4ff1a;
-  --display: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --body: 'Inter', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  --body: 'Manrope', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
   --pad: clamp(1.2rem, 5vw, 5rem);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,7 +64,7 @@ main { position: relative; z-index: 2; }
 .hero__me { position: absolute; z-index: 2; left: 50%; bottom: 0; height: min(84vh, 56rem); width: auto; max-width: 92vw; transform: translateX(-50%) rotateY(calc(var(--px) * 6deg)) translate3d(calc(var(--px) * 12px), 0, 0); transition: transform .3s ease-out; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.45)) drop-shadow(0 0 24px rgba(255,255,255,.10)) drop-shadow(0 30px 50px rgba(0,0,0,.8)); user-select: none; -webkit-user-drag: none; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 .hero__foot { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: 5.2rem; display: flex; justify-content: space-between; align-items: flex-end; }
 .hero__role p { font-family: var(--display); font-size: clamp(1.3rem, 2.4vw, 2rem); letter-spacing: -0.02em; }
-.hero__role i { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+.hero__role i { font-family: var(--serif); font-weight: 400; font-size: 1.15em; letter-spacing: 0; }
 .hero__bar { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: 1.6rem; display: flex; justify-content: space-between; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
 .hero__bar span:first-child { color: var(--accent); }
 
@@ -129,7 +130,7 @@ main { position: relative; z-index: 2; }
 
 /* ── Split-text headings ───────────────────────────────── */
 [data-split] .w { display: inline-block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; vertical-align: top; }
-[data-split] .ch { display: inline-block; will-change: transform; }
+[data-split] .ch { display: inline-block; }
 .chrome .ch, .chrome.ch { background: linear-gradient(180deg, #ffffff 0%, #e6e6ea 38%, #8e8e97 72%, #c9c9cf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .white .ch { color: var(--fg); background: none; }
 
@@ -456,3 +457,28 @@ html.modal-open { overflow: hidden; }
 .archive__ht--l { top: 22vh; }
 .archive__ht--r { top: 16vh; }
 @media (max-width: 767px) { .archive__ht { font-size: 18vw; } }
+
+/* ═══ v3: no portrait, AI core graphic, icons, new type ═══ */
+h1, h2, h3, .big { font-variation-settings: 'opsz' 96; }
+.big { letter-spacing: -0.035em; }
+.hero__orb { position: absolute; inset: 0; z-index: 0; }
+.hero__orb canvas { touch-action: pan-y; }
+.hero__word { z-index: 1; letter-spacing: -0.05em; }
+.hero__halo { z-index: 0; }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+.quote { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -0.01em; line-height: 1.12; }
+.statement { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.35; color: #d6d6da; }
+.why__top { display: flex; justify-content: space-between; align-items: center; }
+.icon { width: 46px; height: 46px; flex: none; }
+.icon path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.why__card:hover .icon, .stack__group:hover .icon { animation: iconPulse 1.2s ease-in-out infinite; }
+@keyframes iconPulse { 50% { transform: scale(1.12) rotate(-4deg); } }
+.ticker { will-change: transform; }
+/* faint animated grid behind the dark sections */
+main::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 80px 80px; animation: gridDrift 30s linear infinite; }
+@keyframes gridDrift { to { background-position: 80px 80px, 80px 80px; } }
+@media (prefers-reduced-motion: reduce) { main::after { animation: none; } .why__card:hover .icon, .stack__group:hover .icon { animation: none; } }
+.round { white-space: nowrap; }
+[data-split-done].chrome, [data-split-done] .chrome { background: none !important; -webkit-text-fill-color: initial; }

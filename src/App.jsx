@@ -8,9 +8,11 @@ import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './
 import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
+import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const Scene = lazy(() => import('./components/Scene.jsx'))
+const HeroOrb = lazy(() => import('./components/HeroOrb.jsx'))
 
 const isLite = () =>
   typeof window !== 'undefined' &&
@@ -48,8 +50,13 @@ export default function App() {
         ScrollTrigger.update()
         scroll.velocity = Math.abs(e.velocity)
       })
+      const ticker = document.querySelector('.ticker')
+      let skew = 0
       const tick = (t) => {
         lenis.raf(t)
+        // the tool strip leans with scroll speed
+        skew += (Math.max(-12, Math.min(12, lenis.velocity * 0.35)) - skew) * 0.12
+        if (ticker) ticker.style.transform = `skewY(${(-skew * 0.25).toFixed(2)}deg) skewX(${(-skew).toFixed(2)}deg)`
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
@@ -99,15 +106,6 @@ export default function App() {
           })
       }
 
-      // big headings reveal letter by letter
-      gsap.utils.toArray('[data-split]:not(.quote)').forEach((el) => {
-        gsap.from(splitText(el), { yPercent: 115, rotate: 6, opacity: 0, duration: 0.9, stagger: 0.022, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 86%' } })
-      })
-      // philosophy quote lights up letter by letter as you scroll
-      const quote = document.querySelector('.quote')
-      if (quote) {
-        gsap.fromTo(splitText(quote), { opacity: 0.15 }, { opacity: 1, stagger: 0.02, ease: 'none', scrollTrigger: { trigger: quote, start: 'top 85%', end: 'bottom 45%', scrub: true } })
-      }
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
       })
@@ -122,19 +120,48 @@ export default function App() {
       gsap.from('.steps__line i', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 70%', end: 'bottom 60%', scrub: true } })
       // hero
       gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
-      gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
+      gsap.from('.hero__orb', { scale: 0.6, opacity: 0, duration: 1.8, ease: 'expo.out', delay: intro + 0.1 })
       gsap.from('.hero__foot > *, .hero__bar', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: intro + 0.8, ease: 'power3.out' })
       gsap.to('.hero__word span', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to('.hero__orb', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      // line icons draw themselves in
+      gsap.utils.toArray('.icon').forEach((ic) => {
+        gsap.fromTo(ic.querySelectorAll('path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, stagger: 0.12, ease: 'power2.inOut', scrollTrigger: { trigger: ic, start: 'top 90%' } })
+      })
       // giant footer name
       gsap.from('.giant span', { yPercent: 100, ease: 'none', stagger: 0.04, scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: true } })
     }, root)
 
+    // Split headings into letters only once the web fonts have loaded; splitting earlier
+    // leaves Chrome painting stale glyphs from the fallback font.
+    let alive = true
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+    fontsReady.then(() => {
+      if (!alive || reduced) return
+      ctx.add(() => {
+        // big section headings drift sideways as they pass through the viewport
+        gsap.utils.toArray('h2.big').forEach((h) => {
+          const dir = h.classList.contains('right') ? 1 : -1
+          gsap.fromTo(h, { x: -60 * dir }, { x: 60 * dir, ease: 'none', immediateRender: false, scrollTrigger: { trigger: h, start: 'top bottom', end: 'bottom top', scrub: true } })
+        })
+        // chrome headings rise out of a clip mask as one piece (per-letter gradient text mis-paints in Chrome)
+        gsap.utils.toArray('[data-split]:not(.quote)').forEach((el) => {
+          gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)', y: 70 }, { clipPath: 'inset(-10% -10% -15% -10%)', y: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
+        })
+        // philosophy quote lights up letter by letter as you scroll
+        const quote = document.querySelector('.quote')
+        if (quote) {
+          gsap.fromTo(splitText(quote), { opacity: 0.15 }, { opacity: 1, stagger: 0.02, ease: 'none', scrollTrigger: { trigger: quote, start: 'top 85%', end: 'bottom 45%', scrub: true } })
+        }
+      })
+      ScrollTrigger.refresh()
+    })
+
     const offs = [initSpotlight(root.current)]
     if (!reduced) offs.push(initCursor(), initMagnetic(root.current), initTilt(root.current))
-    document.fonts?.ready.then(() => ScrollTrigger.refresh())
 
     return () => {
+      alive = false
       offs.forEach((f) => f())
       ctx.revert()
       window.removeEventListener('scroll', onScroll)
@@ -166,7 +193,6 @@ export default function App() {
   }
 
   const [first] = profile.name.split(' ')
-  const img = `${import.meta.env.BASE_URL}kishan.png`
   const ticker = [...marquee, ...marquee]
 
   return (
@@ -199,12 +225,10 @@ export default function App() {
         {/* 1 ── Hero ─────────────────────────────────────── */}
         <section id="top" className="hero" onPointerMove={heroMove} onPointerLeave={heroLeave}>
           <div className="hero__halo" aria-hidden="true" />
+          <Suspense fallback={null}><HeroOrb /></Suspense>
           <h1 className="hero__word chrome" aria-label={`${profile.name} — ${profile.titles.join(', ')}`}>
             <span aria-hidden="true">{first}</span>
           </h1>
-          <div className="hero__fig">
-            <img className="hero__me" src={img} alt={`Portrait of ${profile.name}`} width="367" height="732" fetchpriority="high" />
-          </div>
           <div className="hero__foot">
             <div className="hero__role">
               <p><b>AI Automation</b> <i>Engineer</i></p>
@@ -328,7 +352,7 @@ export default function App() {
           <div className="stack" data-stagger>
             {expertise.map((g, i) => (
               <div className="stack__group glass" data-spot key={g.area}>
-                <span className="stack__n">{pad(i + 1)}</span>
+                <span className="why__top"><Icon name={STACK_ICONS[i]} /><span className="stack__n">{pad(i + 1)}</span></span>
                 <h3>{g.area}</h3>
                 <ul className="tags">{g.items.map((t) => <li key={t}>{t}</li>)}</ul>
               </div>
@@ -380,7 +404,7 @@ export default function App() {
           <div className="why" data-stagger>
             {whyHire.map((w, i) => (
               <article className="why__card glass" data-spot key={w.title}>
-                <span className="why__n">{pad(i + 1)}</span>
+                <span className="why__top"><Icon name={WHY_ICONS[i]} /><span className="why__n">{pad(i + 1)}</span></span>
                 <h3>{w.title}</h3>
                 <p>{w.text}</p>
               </article>

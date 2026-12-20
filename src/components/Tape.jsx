@@ -127,19 +127,19 @@ export function CoverArt({ project, index }) {
     <>
       <rect width="474" height="900" fill={c.bg} />
       <rect x="18" y="18" width="438" height="864" fill="none" stroke={c.ink} strokeOpacity=".35" strokeWidth="2" />
-      <text x="40" y="74" fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="600" fontSize="17" letterSpacing="4">A KISHAN SANKAR BUILD</text>
+      <text x="40" y="74" fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="600" fontSize="17" letterSpacing="4">A KISHAN SANKAR BUILD</text>
       {words.map((w, i) => (
-        <text key={i} x="38" y={150 + fs * 0.92 * i} fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="800" fontSize={fs} letterSpacing="-2">{w}</text>
+        <text key={i} x="38" y={150 + fs * 0.92 * i} fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="800" fontSize={fs} letterSpacing="-2">{w}</text>
       ))}
       <g clipPath="url(#tp-art)">
         <rect x="40" y="330" width="394" height="420" fill={c.bg} />
         <Art kind={artKind(project)} c={c} x={40} y={330} w={394} h={420} />
         <rect x="40" y="330" width="394" height="420" fill="url(#tp-ht)" />
       </g>
-      <text x="40" y="815" fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="600" fontSize="16" letterSpacing="3" {...(project.category[0].length > 20 ? { textLength: 310, lengthAdjust: 'spacingAndGlyphs' } : {})}>{project.category[0].toUpperCase()}</text>
-      <text x="40" y="845" fill={c.ink} fillOpacity=".7" fontFamily="Inter Tight, Inter, sans-serif" fontWeight="500" fontSize="14" letterSpacing="3">NO. {String(index + 1).padStart(2, '0')}</text>
+      <text x="40" y="815" fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="600" fontSize="16" letterSpacing="3" {...(project.category[0].length > 20 ? { textLength: 310, lengthAdjust: 'spacingAndGlyphs' } : {})}>{project.category[0].toUpperCase()}</text>
+      <text x="40" y="845" fill={c.ink} fillOpacity=".7" fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="500" fontSize="14" letterSpacing="3">NO. {String(index + 1).padStart(2, '0')}</text>
       <rect x="366" y="796" width="68" height="40" fill="none" stroke={c.ink} strokeWidth="3" />
-      <text x="400" y="824" textAnchor="middle" fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="800" fontSize="22">AI</text>
+      <text x="400" y="824" textAnchor="middle" fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="800" fontSize="22">AI</text>
       <rect width="474" height="900" fill="url(#tp-wear)" />
     </>
   )
@@ -165,10 +165,10 @@ export function Spine({ project, index }) {
         <rect x="18" y="20" width="106" height="106" fill={c.bg} />
         <Art kind={artKind(project)} c={c} x={18} y={20} w={106} h={106} />
       </g>
-      <text transform={`translate(${71 + fs * 0.35} 160) rotate(90)`} fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="800" fontSize={fs} letterSpacing="-1">{t}</text>
-      <text x="71" y="742" textAnchor="middle" fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="600" fontSize="15" letterSpacing="3">KISHAN</text>
+      <text transform={`translate(${71 + fs * 0.35} 160) rotate(90)`} fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="800" fontSize={fs} letterSpacing="-1">{t}</text>
+      <text x="71" y="742" textAnchor="middle" fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="600" fontSize="15" letterSpacing="3">KISHAN</text>
       <rect x="45" y="764" width="52" height="34" fill="none" stroke={c.ink} strokeWidth="2.5" />
-      <text x="71" y="788" textAnchor="middle" fill={c.ink} fontFamily="Inter Tight, Inter, sans-serif" fontWeight="800" fontSize="18">AI</text>
+      <text x="71" y="788" textAnchor="middle" fill={c.ink} fontFamily="Bricolage Grotesque, Manrope, sans-serif" fontWeight="800" fontSize="18">AI</text>
       <rect width="142" height="840" fill="url(#tp-wear)" />
     </svg>
   )

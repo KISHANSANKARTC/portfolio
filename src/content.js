@@ -15,13 +15,13 @@ export const profile = {
   intro: [
     'I’m an AI Automation Engineer with 3+ years of experience designing, developing and implementing intelligent automation systems, AI agents, voice AI solutions and business process automation.',
     'My work goes beyond basic workflows. I deliver complete automation solutions — understanding the business problem, finding what to automate, designing the architecture, building workflows, integrating APIs and AI models, handling exceptions, testing and deploying.',
-    'I work hands-on with Make.com, Zapier, n8n, Vapi, Claude, OpenAI, Python, Supabase and a range of CRM and business platforms — focused on scalable, reliable systems that remove manual work.',
+    'I work hands-on with Make.com, Zapier, n8n, Claude, OpenAI, Python, Supabase and a range of CRM and business platforms — focused on scalable, reliable systems that remove manual work.',
   ],
   statement:
     'I build intelligent AI systems that transform the way businesses operate. From agentic AI and voice automation to large-scale workflows and API integrations, I turn complex business problems into scalable, reliable and practical technology. I don’t just build automations — I engineer systems that make businesses smarter, faster and more efficient.',
 }
 
-export const marquee = ['Agentic AI', 'Voice AI', 'n8n', 'Make.com', 'Zapier', 'Claude', 'OpenAI', 'Vapi', 'Supabase', 'REST APIs', 'Webhooks', 'React']
+export const marquee = ['Agentic AI', 'Voice AI', 'n8n', 'Make.com', 'Zapier', 'Claude', 'OpenAI', 'Supabase', 'REST APIs', 'Webhooks', 'React']
 
 export const stats = [
   { value: 3, suffix: '+', label: 'Years in AI & automation' },
@@ -40,7 +40,7 @@ export const experience = [
     points: [
       'Design and build end-to-end automation systems with n8n, Make.com and other platforms.',
       'Develop AI agents on Claude and OpenAI that work with external tools, APIs, databases and business apps.',
-      'Build AI recruitment and candidate-screening systems, including voice-based recruitment with Vapi.',
+      'Build AI recruitment and candidate-screening systems, including voice-based recruitment on our in-house calling system.',
       'Automate CV processing, candidate evaluation, interview and recruitment workflows.',
       'Integrate REST APIs, webhooks, databases and services; backend logic with Supabase.',
       'Own workflow reliability: exception handling, monitoring and optimisation.',
@@ -129,12 +129,12 @@ export const projects = [
     responsibilities: [
       'AI recruitment system development — automating sourcing, screening and evaluation; job-requirement-based candidate matching.',
       'AI CV screening and candidate evaluation — automated CV processing, AI-assisted scoring, structured assessments and AI-generated insights.',
-      'Sara, the AI voice recruiter — Vapi + LLM conversational intelligence, dynamic interviews, structured outputs, English & Saudi Arabic requirements.',
+      'Sara, the AI voice recruiter — our in-house calling system + LLM conversational intelligence, dynamic interviews, structured outputs, English & Saudi Arabic requirements.',
       'Agentic AI and orchestration — Claude and OpenAI in workflows, API tool integrations, multi-step agents, error handling and human-in-the-loop.',
       'Application and backend — React and Supabase functionality, database structures, REST APIs, webhooks, authentication and backend automation.',
     ],
     capabilities: ['AI CV analysis', 'Candidate scoring & ranking', 'AI recruitment insights', 'Interview scheduling', 'Voice AI interviews', 'Recruiter evaluation', 'Pipeline management', 'CRM & ATS integrations', 'AI-assisted shortlisting'],
-    stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'n8n', 'Make.com', 'Vapi', 'Claude', 'OpenAI', 'REST APIs', 'Webhooks', 'Lovable'],
+    stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'n8n', 'Make.com', 'In-house calling system', 'Claude', 'OpenAI', 'REST APIs', 'Webhooks'],
     demonstrates: [
       'Contributing to an AI-powered SaaS product.',
       'AI agents applied in a real business domain.',
@@ -152,7 +152,7 @@ export const projects = [
     problem: 'Early-stage candidate conversations take recruiter time and produce unstructured notes.',
     solution: 'A conversational voice agent that runs the interview naturally and hands structured data to the recruitment backend.',
     capabilities: ['Natural voice conversations', 'AI-driven interviews', 'Dynamic question generation', 'Context-aware responses', 'Structured interview data', 'Backend integration', 'Automated interview workflows', 'English & Saudi Arabic requirements'],
-    stack: ['Vapi', 'OpenAI', 'Claude', 'APIs', 'Webhooks', 'n8n'],
+    stack: ['In-house calling system', 'OpenAI', 'Claude', 'APIs', 'Webhooks', 'n8n'],
   },
   {
     id: 'agents',
@@ -200,17 +200,17 @@ export const projects = [
     category: ['AI Applications', 'Full-Stack Development'],
     overview: 'AI-powered applications and prototypes — frontend, backend, database and workflow-connected tools.',
     capabilities: ['AI app development', 'Frontend & backend integration', 'Database-driven apps', 'AI business tools', 'Auth & app logic', 'UI development'],
-    stack: ['Lovable', 'Supabase', 'React', 'Python', 'Django', 'Bubble.io', 'Claude Code', 'OpenAI'],
+    stack: ['Supabase', 'React', 'Python', 'Django', 'Bubble.io', 'Claude Code', 'OpenAI'],
   },
 ]
 
 export const expertise = [
   { area: 'AI & Agentic AI', items: ['Claude & Claude Code', 'OpenAI / GPT', 'AI agent development', 'Agentic architecture', 'Tool & function calling', 'Prompt engineering', 'Context management', 'LLM orchestration', 'Structured outputs', 'Human-in-the-loop'] },
   { area: 'Workflow Automation', items: ['Make.com', 'n8n', 'Zapier', 'Multi-step architecture', 'Conditional logic', 'Webhooks', 'Data transformation', 'Error handling', 'Retries', 'Monitoring'] },
-  { area: 'Voice AI', items: ['Vapi', 'Conversational AI', 'Voice agents', 'AI interview systems', 'Dynamic flows', 'Voice tool integrations'] },
+  { area: 'Voice AI', items: ['Conversational AI', 'Voice agents', 'AI interview systems', 'Dynamic flows', 'Voice tool integrations'] },
   { area: 'Programming', items: ['Python', 'Django', 'React', 'TypeScript', 'JavaScript', 'HTML & CSS'] },
   { area: 'API & Backend', items: ['REST APIs', 'Webhooks', 'JSON', 'API auth', 'Supabase', 'MySQL', 'Event-driven architecture'] },
-  { area: 'CRM & Platforms', items: ['Monday.com', 'HubSpot', 'Airtable', 'Notion', 'Bubble.io', 'Lovable', 'Power BI'] },
+  { area: 'CRM & Platforms', items: ['Monday.com', 'HubSpot', 'Airtable', 'Notion', 'Bubble.io', 'Power BI'] },
 ]
 
 export const approach = [

@@ -77,6 +77,7 @@ export default function Archive() {
     let mx = 0
     let my = 0
     let hovered = -1
+    let inside = false // pointer is over this section
     let active = -1
     let dotPos = 0
     const lift = new Float32Array(TOTAL)
@@ -130,14 +131,14 @@ export default function Archive() {
 
       const isOpen = openRef.current
       const settled = Math.abs(T - s) < 0.3 && !isOpen
-      const onCover = settled && Math.abs(mx - W / 2) < 0.55 * d && Math.abs(my - cy) < 0.55 * H
+      const onCover = inside && settled && Math.abs(mx - W / 2) < 0.55 * d && Math.abs(my - cy) < 0.55 * H
       const tY = onCover ? ((mx - W / 2) / (0.55 * d)) * 8 : ((mx - W / 2) / W) * 4
       const tX = onCover ? (-(my - cy) / (H / 2)) * 5 : 0
       const te = reduced ? 1 : 1 - Math.exp(-7 * dt)
       tiltY += (tY - tiltY) * te
       tiltX += (tX - tiltX) * te
       root.classList.toggle('on-cover', onCover)
-      document.body.dataset.cursor = onCover ? 'open' : hovered >= 0 ? 'spine' : ''
+      if (inside) document.body.dataset.cursor = onCover ? 'open' : hovered >= 0 ? 'spine' : ''
 
       const le = reduced ? 1 : 1 - Math.exp(-12 * dt)
       for (let i = 0; i < TOTAL; i++) {
@@ -232,10 +233,13 @@ export default function Archive() {
       return best
     }
     const onMove = (e) => {
+      inside = true
       pos(e)
       hovered = pick()
     }
     const onLeave = () => {
+      inside = false
+      document.body.dataset.cursor = ''
       mx = W / 2
       my = cy
       hovered = -1
