@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile, experience, projects, skills, education } from './content.js'
+import { profile, experience, services, skills, education, certifications, marquee } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -41,6 +41,24 @@ export default function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
+    const tilts = []
+    if (!reduced && window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('[data-tilt]').forEach((el) => {
+        const move = (e) => {
+          const r = el.getBoundingClientRect()
+          const x = (e.clientX - r.left) / r.width - 0.5
+          const y = (e.clientY - r.top) / r.height - 0.5
+          el.style.transform = `perspective(800px) rotateX(${(-y * 12).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) translateZ(10px)`
+          el.style.setProperty('--mx', `${(x + 0.5) * 100}%`)
+          el.style.setProperty('--my', `${(y + 0.5) * 100}%`)
+        }
+        const leave = () => { el.style.transform = '' }
+        el.addEventListener('pointermove', move)
+        el.addEventListener('pointerleave', leave)
+        tilts.push(() => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) })
+      })
+    }
+
     const ctx = gsap.context(() => {
       if (reduced) return
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
@@ -67,6 +85,7 @@ export default function App() {
     }, root)
 
     return () => {
+      tilts.forEach((f) => f())
       ctx.revert()
       window.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(raf)
@@ -95,7 +114,7 @@ export default function App() {
           {menuOpen ? 'Close' : 'Menu'}
         </button>
         <nav id="menu" className={menuOpen ? 'open' : ''} aria-label="Primary">
-          {['about', 'experience', 'work', 'skills', 'contact'].map((id) => (
+          {['about', 'work', 'experience', 'skills', 'contact'].map((id) => (
             <a key={id} href={`#${id}`} onClick={go(id)}>{id}</a>
           ))}
         </nav>
@@ -109,12 +128,18 @@ export default function App() {
             <em aria-hidden="true"><span>{rest.join(' ')}</span></em>
           </h1>
           <div className="hero__meta">
-            <p>{profile.role}</p>
+            <p>{profile.role} <span className="muted">@ {profile.company}</span></p>
             <p className="muted">{profile.tagline}</p>
             <a className="btn" href="#contact" onClick={go('contact')}>Get in touch</a>
           </div>
           <div className="hero__scroll" aria-hidden="true">Scroll</div>
         </section>
+
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee__track">
+            {[...marquee, ...marquee, ...marquee, ...marquee].map((m, i) => <span key={i}>{m} <i>✦</i></span>)}
+          </div>
+        </div>
 
         <section id="about" className="panel panel--right">
           <div className="card" data-reveal>
@@ -129,9 +154,8 @@ export default function App() {
             <ol className="timeline" data-stagger>
               {experience.map((x, i) => (
                 <li key={i}>
-                  <span className="muted">{x.period}</span>
+                  <span className="muted">{x.period}{x.place ? ` · ${x.place}` : ''}</span>
                   <h3>{x.role} <span className="muted">· {x.company}</span></h3>
-                  <p>{x.summary}</p>
                 </li>
               ))}
             </ol>
@@ -145,15 +169,14 @@ export default function App() {
         </section>
 
         <section id="work" className="wide">
-          <h2 data-reveal>Selected work</h2>
+          <h2 data-reveal>What I <em>build</em></h2>
           <div className="grid" data-stagger>
-            {projects.map((p, i) => (
-              <a key={i} className="project" href={p.href} target={p.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-                <span className="project__n">0{i + 1}</span>
+            {services.map((p, i) => (
+              <article key={i} className="project" data-tilt>
+                <span className="project__n">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{p.title}</h3>
                 <p>{p.description}</p>
-                <span className="tag">{p.tag}</span>
-              </a>
+              </article>
             ))}
           </div>
         </section>
@@ -163,6 +186,10 @@ export default function App() {
             <h2 data-reveal>Skills</h2>
             <ul className="chips" data-stagger>
               {skills.map((s, i) => <li key={i}>{s}</li>)}
+            </ul>
+            <h3 className="sub" data-reveal>Certifications</h3>
+            <ul className="plain" data-stagger>
+              {certifications.map((c, i) => <li key={i}>{c}</li>)}
             </ul>
           </div>
         </section>
