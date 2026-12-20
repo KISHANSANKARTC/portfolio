@@ -4,7 +4,6 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, experience, services, skills, education, certifications, marquee, stats } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
-import Transform from './components/Transform.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const Scene = lazy(() => import('./components/Scene.jsx'))
@@ -178,9 +177,6 @@ export default function App() {
             <span>{profile.location}</span>
           </div>
         </section>
-
-        {/* ── Human → AI ─────────────────────────────────── */}
-        <Transform />
 
         {/* ── Intro ──────────────────────────────────────── */}
         <section id="about" className="intro">
