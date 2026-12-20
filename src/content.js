@@ -58,3 +58,35 @@ export const certifications = [
 export const education = [
   { school: 'KMCT College of Engineering', degree: 'B.Tech, Computer Engineering (APJ Abdul Kalam Technological University)', period: '2017 — 2021' },
 ]
+
+// "Why hire me" — every claim here comes from the LinkedIn profile.
+export const whyHire = [
+  {
+    title: 'I ship end-to-end',
+    text: 'From mapping a manual process to a live workflow — I design, build and deliver automations with Make.com, n8n and Zapier across real business operations.',
+    proof: '3+ years · 4 automation roles',
+  },
+  {
+    title: 'AI that does real work',
+    text: 'AI agents, voice assistants and LLM-powered apps that plug into your CRM, APIs and databases to take work off people’s plates.',
+    proof: 'OpenAI · Claude · Vapi',
+  },
+  {
+    title: 'Business outcomes first',
+    text: 'Automation isn’t just connecting apps. I build smarter systems that make the business run more efficiently with less manual effort.',
+    proof: 'HubSpot · Monday.com · Airtable',
+  },
+  {
+    title: 'Always levelling up',
+    text: 'Going deeper into agentic AI, LLM engineering and autonomous systems — and I’ve led a tech community as TinkerHub Community Lead.',
+    proof: 'Claude Certified Developer — Foundations',
+  },
+]
+
+// How an engagement runs. Edit freely.
+export const steps = [
+  { step: 'Discover', text: 'Map the manual process and find where time and money leak.' },
+  { step: 'Design', text: 'Pick the right tools and design the workflow, agent or integration.' },
+  { step: 'Build', text: 'Implement with n8n, Make.com, APIs and LLMs — tested on real data.' },
+  { step: 'Run & improve', text: 'Hand over, monitor and keep improving as the business grows.' },
+]

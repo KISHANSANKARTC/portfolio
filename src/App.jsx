@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile, experience, services, skills, education, certifications, marquee, stats } from './content.js'
+import { profile, experience, services, skills, education, certifications, marquee, stats, whyHire, steps } from './content.js'
+import { splitText, initCursor, initMagnetic, initSpotlight } from './fx.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -14,6 +15,7 @@ const isLite = () =>
 
 const NAV = [
   ['about', 'About'],
+  ['why', 'Why me'],
   ['services', 'Services'],
   ['experience', 'Experience'],
   ['engine', 'Toolkit'],
@@ -28,9 +30,11 @@ export default function App() {
   const [lite] = useState(isLite)
   const [menuOpen, setMenuOpen] = useState(false)
   const [openService, setOpenService] = useState(0)
+  const [showLoader] = useState(() => !prefersReducedMotion())
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
+    const intro = reduced ? 0 : 1.7 // hero waits for the loader
     let lenis
     let raf
     if (!reduced) {
@@ -46,9 +50,14 @@ export default function App() {
       raf = requestAnimationFrame(tick)
     }
 
+    const bar = document.querySelector('.progress')
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (bar) bar.style.transform = `scaleX(${scroll.progress})`
+      // dark nav text while it sits over the white hero
+      const hero = document.querySelector('.hero')
+      document.querySelector('.nav')?.classList.toggle('on-light', !!hero && window.scrollY < hero.offsetHeight - 60)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -70,6 +79,36 @@ export default function App() {
         })
       })
       if (reduced) return
+
+      // intro loader: count to 100, then lift the curtain
+      if (document.querySelector('.loader')) {
+        lenis?.stop()
+        const n = { v: 0 }
+        gsap
+          .timeline()
+          .to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => (document.querySelector('.loader__n').textContent = Math.round(n.v)) })
+          .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
+          .to('.loader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut', onComplete: () => { document.querySelector('.loader').style.display = 'none'; lenis?.start() } })
+      }
+
+      // big headings reveal letter by letter
+      gsap.utils.toArray('[data-split]').forEach((el) => {
+        gsap.from(splitText(el), {
+          yPercent: 115,
+          rotate: 6,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.025,
+          ease: 'power4.out',
+          scrollTrigger: { trigger: el, start: 'top 85%' },
+        })
+      })
+
+      // process line draws as you scroll through it
+      gsap.from('.steps__line i', { scaleX: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 75%', end: 'bottom 55%', scrub: true } })
+      gsap.utils.toArray('.steps__item').forEach((el, i) => {
+        gsap.from(el, { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: `top ${75 - i * 6}%` } })
+      })
 
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 86%' } })
@@ -96,16 +135,21 @@ export default function App() {
         })
       })
       // hero: name rises, portrait lifts, then everything parallaxes out
-      gsap.from('.hero__word', { yPercent: 40, opacity: 0, duration: 1.5, ease: 'expo.out', delay: 0.15 })
-      gsap.from('.hero__me', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: 0.35 })
-      gsap.from('.hero__foot > *', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: 0.9, ease: 'power3.out' })
-      gsap.to('.hero__word', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.to('.hero__me', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
+      gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
+      gsap.from('.hero__foot > *, .hero__bar', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: intro + 0.8, ease: 'power3.out' })
+      gsap.to('.hero__word span', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
       // giant footer name scrubs in
       gsap.from('.giant span', { yPercent: 100, ease: 'none', stagger: 0.04, scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: true } })
     }, root)
 
+    const offs = [initSpotlight(root.current)]
+    if (!reduced) offs.push(initCursor(), initMagnetic(root.current))
+    document.fonts?.ready.then(() => ScrollTrigger.refresh())
+
     return () => {
+      offs.forEach((f) => f())
       ctx.revert()
       window.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(raf)
@@ -138,6 +182,13 @@ export default function App() {
   return (
     <div ref={root}>
       <a className="skip" href="#main">Skip to content</a>
+      <div className="progress" aria-hidden="true" />
+      {showLoader && (
+        <div className="loader" aria-hidden="true">
+          <span className="loader__name">{profile.name} — {profile.role}</span>
+          <span className="loader__n">0</span>
+        </div>
+      )}
       <Suspense fallback={<div className="scene" />}>
         <Scene lite={lite} />
       </Suspense>
@@ -163,16 +214,18 @@ export default function App() {
           <h1 className="hero__word chrome" aria-label={`${profile.name}, ${profile.role}`}>
             <span aria-hidden="true">{first}</span>
           </h1>
-          <img className="hero__me" src={img} alt={`Portrait of ${profile.name}`} width="373" height="741" fetchpriority="high" />
+          <div className="hero__fig">
+            <img className="hero__me" src={img} alt={`Portrait of ${profile.name}`} width="367" height="732" fetchpriority="high" />
+          </div>
           <div className="hero__foot">
             <div className="hero__role">
               <p><b>AI Automation</b> <i>Engineer</i></p>
               <span className="muted">@ {profile.company}</span>
             </div>
-            <a className="round" href="#contact" onClick={go('contact')}>Contact <span aria-hidden="true">↗</span></a>
+            <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Contact <span aria-hidden="true">↗</span></a>
           </div>
           <div className="hero__bar" aria-hidden="true">
-            <span>● Available for projects</span>
+            <span>● Open to new roles & projects</span>
             <span>Scroll to explore ↓</span>
             <span>{profile.location}</span>
           </div>
@@ -180,23 +233,23 @@ export default function App() {
 
         {/* ── Intro ──────────────────────────────────────── */}
         <section id="about" className="intro">
-          <div className="intro__photo" data-reveal>
-            <img src={img} alt="" loading="lazy" width="373" height="741" />
-            <span className="eyebrow">{profile.name} — {profile.location}</span>
+          <div className="intro__head">
+            <span className="eyebrow">01 — About me</span>
+            <h2 className="chrome big" data-split>Intro</h2>
+            <p className="intro__lead" data-reveal>
+              I turn slow, manual business processes into <span className="lime">AI-powered systems that run themselves.</span>
+            </p>
           </div>
-          <div className="intro__body">
-            <h2 className="chrome big" data-reveal>Intro</h2>
-            <div className="glass intro__card" data-stagger>
-              <p>
-                Hey, I'm <b>{first}</b> — an <b className="lime">{profile.role}</b> at {profile.company} with 3+ years turning
-                manual business processes into intelligent, automated systems.
-              </p>
-              {profile.about.slice(1).map((p, i) => <p key={i}>{p}</p>)}
-              <p>
-                <b>Education:</b> {education[0].degree}, {education[0].school} ({education[0].period}).
-              </p>
-              <a className="link" href="#contact" onClick={go('contact')}>Work with me ↗</a>
-            </div>
+          <div className="glass intro__card" data-spot data-stagger>
+            <p>
+              Hey, I'm <b>{first}</b> — an <b className="lime">{profile.role}</b> at {profile.company} with 3+ years turning
+              manual business processes into intelligent, automated systems.
+            </p>
+            {profile.about.slice(1).map((p, i) => <p key={i}>{p}</p>)}
+            <p>
+              <b>Education:</b> {education[0].degree}, {education[0].school} ({education[0].period}).
+            </p>
+            <a className="link" href="#contact" onClick={go('contact')}>Work with me ↗</a>
           </div>
         </section>
 
@@ -206,11 +259,43 @@ export default function App() {
           </div>
         </div>
 
+        {/* ── Why hire me ─────────────────────────────────── */}
+        <section id="why" className="block">
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">Why hire</span><br /><span className="chrome">Kishan?</span></h2>
+            <p className="muted" data-reveal>What a team gets when I join: someone who connects AI to the systems you already run — and ships it.</p>
+          </div>
+          <div className="why" data-stagger>
+            {whyHire.map((w, i) => (
+              <article className="why__card glass" data-spot key={w.title}>
+                <span className="why__n">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+                <span className="why__proof">✦ {w.proof}</span>
+              </article>
+            ))}
+          </div>
+
+          <div className="steps">
+            <h3 className="steps__title eyebrow">How I work</h3>
+            <div className="steps__line" aria-hidden="true"><i /></div>
+            <ol className="steps__list">
+              {steps.map((st, i) => (
+                <li className="steps__item" key={st.step}>
+                  <span className="steps__dot" aria-hidden="true">{i + 1}</span>
+                  <h4>{st.step}</h4>
+                  <p>{st.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
         {/* ── Services accordion ─────────────────────────── */}
         <section id="services" className="block">
           <div className="block__head">
             <span className="eyebrow">What I can do</span>
-            <h2 className="chrome big right" data-reveal>What I<br />can do</h2>
+            <h2 className="chrome big right" data-split>What I<br />can do</h2>
           </div>
           <ul className="acc">
             {services.map((s, i) => {
@@ -235,7 +320,7 @@ export default function App() {
         {/* ── Experience as "selected work" rows ─────────── */}
         <section id="experience" className="block">
           <div className="block__head split">
-            <h2 className="big" data-reveal><span className="white">Selected</span> <span className="chrome">Journey.</span></h2>
+            <h2 className="big" data-split><span className="white">Selected</span> <span className="chrome">Journey.</span></h2>
             <p className="muted" data-reveal>Where I've designed and shipped automations, agents and AI systems — from Kerala to Dubai.</p>
           </div>
           <div className="work">
@@ -263,12 +348,12 @@ export default function App() {
         {/* ── Stats + toolkit ────────────────────────────── */}
         <section id="engine" className="block">
           <div className="block__head split">
-            <h2 className="big" data-reveal><span className="white">Inside the</span><br /><span className="chrome">AI engine.</span></h2>
+            <h2 className="big" data-split><span className="white">Inside the</span><br /><span className="chrome">AI engine.</span></h2>
             <p className="muted" data-reveal>The numbers and the stack behind the workflows, agents and voice assistants I build.</p>
           </div>
           <div className="stats" data-stagger>
             {stats.map((s) => (
-              <div className="stat glass" key={s.label}>
+              <div className="stat glass" data-spot key={s.label}>
                 <b><span data-count={s.value}>{s.value}</span>{s.suffix}</b>
                 <span>{s.label}</span>
               </div>
@@ -288,13 +373,13 @@ export default function App() {
 
         {/* ── Contact ────────────────────────────────────── */}
         <section id="contact" className="contact">
-          <h2 className="big chrome" data-reveal>Get in touch.</h2>
+          <h2 className="big chrome" data-split>Get in touch.</h2>
           <p className="muted" data-reveal>Have a process that should run itself? Let's automate it.</p>
           <a className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email}</a>
           <div className="contact__row" data-stagger>
-            <a className="btn" href={`mailto:${profile.email}?subject=Let's%20build%20something`}>Send a message ↗</a>
+            <a className="btn" data-magnetic href={`mailto:${profile.email}?subject=Let's%20build%20something`}>Send a message ↗</a>
             {profile.links.map((l) => (
-              <a key={l.label} className="round" href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
+              <a key={l.label} className="round" data-magnetic href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
             ))}
           </div>
         </section>
