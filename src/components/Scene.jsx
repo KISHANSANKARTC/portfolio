@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, Float, Lightformer, MeshDistortMaterial, Stars } from '@react-three/drei'
+import { Environment, Float, Lightformer, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { scroll, prefersReducedMotion } from '../scroll.js'
 
@@ -60,17 +60,15 @@ function Hero() {
   return (
     <Float speed={reduced ? 0 : 1.4} rotationIntensity={0.4} floatIntensity={0.8}>
       <mesh ref={mesh}>
-        <icosahedronGeometry args={[1.5, 24]} />
-        <MeshDistortMaterial
+        <torusKnotGeometry args={[1.05, 0.38, 320, 48, 2, 3]} />
+        <meshPhysicalMaterial
           ref={mat}
           color="#c6ff00"
-          roughness={0.18}
-          metalness={0.55}
-          emissive="#3a0a4d"
-          emissiveIntensity={0.35}
-          distort={reduced ? 0 : 0.38}
-          speed={1.6}
-          envMapIntensity={1}
+          metalness={0.92}
+          roughness={0.2}
+          clearcoat={1}
+          clearcoatRoughness={0.1}
+          envMapIntensity={2.4}
         />
       </mesh>
     </Float>
@@ -140,17 +138,19 @@ export default function Scene({ lite }) {
         dpr={lite ? [1, 1.25] : [1, 2]}
         gl={{ antialias: !lite, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#05060a']} />
-        <fog attach="fog" args={['#05060a', 8, 22]} />
+        <color attach="background" args={['#12002b']} />
+        <fog attach="fog" args={['#12002b', 8, 22]} />
         <ambientLight intensity={0.25} />
         <directionalLight position={[4, 5, 3]} intensity={2.2} color="#ffffff" />
         <pointLight position={[-4, -2, 2]} intensity={25} color="#ff2bd6" />
         <pointLight position={[4, 2, -2]} intensity={25} color="#00f0ff" />
         <Stars radius={60} depth={40} count={lite ? 900 : 2800} factor={3} fade speed={0.4} />
         <Environment resolution={256} frames={1}>
-          <Lightformer form="rect" intensity={4} color="#ffffff" position={[0, 5, -4]} scale={[12, 3, 1]} />
-          <Lightformer form="rect" intensity={3} color="#ff2bd6" position={[-6, 0, 2]} scale={[2, 8, 1]} />
-          <Lightformer form="rect" intensity={3} color="#00f0ff" position={[6, 0, 2]} scale={[2, 8, 1]} />
+          <Lightformer form="rect" intensity={6} color="#ffffff" position={[0, 5, -4]} scale={[14, 4, 1]} />
+          <Lightformer form="ring" intensity={5} color="#c6ff00" position={[0, 0, 6]} scale={8} />
+          <Lightformer form="rect" intensity={4} color="#ffffff" position={[0, -5, 2]} scale={[12, 2, 1]} />
+          <Lightformer form="rect" intensity={5} color="#ff2bd6" position={[-6, 0, 2]} scale={[2, 8, 1]} />
+          <Lightformer form="rect" intensity={5} color="#00f0ff" position={[6, 0, 2]} scale={[2, 8, 1]} />
         </Environment>
         <Hero />
         <Rings />
