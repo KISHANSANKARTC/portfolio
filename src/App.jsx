@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -12,6 +12,8 @@ import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
+gsap.ticker.lagSmoothing(0) // animate in real time so slow devices never wait on the loader
+const Name3D = lazy(() => import('./components/Name3D.jsx'))
 const Scene = lazy(() => import('./components/Scene.jsx'))
 
 const isLite = () =>
@@ -31,17 +33,26 @@ const NAV = [
 
 const pad = (n) => String(n).padStart(2, '0')
 
+// If WebGL is unavailable the plain text name stays in place.
+class Guard extends Component {
+  state = { bad: false }
+  static getDerivedStateFromError() { return { bad: true } }
+  render() { return this.state.bad ? null : this.props.children }
+}
+
 export default function App() {
   const root = useRef(null)
   const [lite] = useState(isLite)
   const [menuOpen, setMenuOpen] = useState(false)
   const [arch, setArch] = useState(0)
+  const [ready3d, setReady3d] = useState(false)
+  const onReady3d = useCallback(() => setReady3d(true), [])
   const [openJob, setOpenJob] = useState(0)
   const [showLoader] = useState(() => !prefersReducedMotion())
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const intro = reduced ? 0 : 1.7 // hero waits for the loader
+    const intro = reduced ? 0 : 1.4 // hero waits for the loader
     let lenis
     let raf
     if (!reduced) {
@@ -94,7 +105,7 @@ export default function App() {
         const n = { v: 0 }
         gsap
           .timeline()
-          .to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => (document.querySelector('.loader__n').textContent = Math.round(n.v)) })
+          .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => (document.querySelector('.loader__n').textContent = Math.round(n.v)) })
           .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
           .to('.loader', {
             yPercent: -100,
@@ -118,11 +129,7 @@ export default function App() {
         gsap.from(row, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 88%' } })
       })
       // hero
-      gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
-      gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
       gsap.from('.hero__foot > *, .hero__bar', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: intro + 0.8, ease: 'power3.out' })
-      gsap.to('.hero__word span', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
       // line icons draw themselves in
       gsap.utils.toArray('.icon').forEach((ic) => {
         gsap.fromTo(ic.querySelectorAll('path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, stagger: 0.12, ease: 'power2.inOut', scrollTrigger: { trigger: ic, start: 'top 90%' } })
@@ -174,18 +181,6 @@ export default function App() {
     else el.scrollIntoView()
   }
 
-  const heroMove = (e) => {
-    if (prefersReducedMotion() || e.pointerType === 'touch') return
-    const el = e.currentTarget
-    const r = el.getBoundingClientRect()
-    el.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
-    el.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
-  }
-  const heroLeave = (e) => {
-    e.currentTarget.style.setProperty('--px', 0)
-    e.currentTarget.style.setProperty('--py', 0)
-  }
-
   const [first] = profile.name.split(' ')
   const ticker = [...marquee, ...marquee]
 
@@ -217,20 +212,21 @@ export default function App() {
 
       <main id="main">
         {/* 1 ── Hero ─────────────────────────────────────── */}
-        <section id="top" className="hero" onPointerMove={heroMove} onPointerLeave={heroLeave}>
-          <div className="hero__halo" aria-hidden="true" />
-          <div className="hero__fig">
-            <img className="hero__me" src={`${import.meta.env.BASE_URL}kishan.webp`} alt={`Portrait of ${profile.name}`} width="1200" height="1568" fetchpriority="high" />
-          </div>
-          <h1 className="hero__word chrome" aria-label={`${profile.name} — ${profile.titles.join(', ')}`}>
+        <section id="top" className="hero">
+          <h1 className={`hero__word ${ready3d ? 'is-3d' : ''}`}>
             <span aria-hidden="true">{first}</span>
+            <span className="sr">{profile.name}, {profile.titles[0]}</span>
           </h1>
+          <Guard><Suspense fallback={null}><Name3D lite={lite} onReady={onReady3d} /></Suspense></Guard>
           <div className="hero__foot">
             <div className="hero__role">
               <p><b>Forward Deployed</b> <i>AI Engineer</i></p>
-              <span className="muted">AI automation · Agentic AI · Voice AI</span>
+              <span className="muted">I find the repetitive work in your company and build AI that does it.</span>
             </div>
-            <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Hire me <span aria-hidden="true">↗</span></a>
+            <div className="hero__cta">
+              <a className="btn btn--ink" data-magnetic href="#automate" onClick={go('automate')}>See how it works</a>
+              <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Hire me <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
           <div className="hero__bar" aria-hidden="true">
             <span>● Open to new roles & projects</span>
