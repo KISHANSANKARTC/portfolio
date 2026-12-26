@@ -482,3 +482,6 @@ main::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 @media (prefers-reduced-motion: reduce) { main::after { animation: none; } .why__card:hover .icon, .stack__group:hover .icon { animation: none; } }
 .round { white-space: nowrap; }
 [data-split-done].chrome, [data-split-done] .chrome { background: none !important; -webkit-text-fill-color: initial; }
+/* portrait is a head-and-shoulders crop: keep it a little smaller so the name reads */
+.hero__me { height: min(74vh, 48rem); }
+@media (max-width: 768px) { .hero__me { height: 56vh; } }

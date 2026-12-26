@@ -12,7 +12,6 @@ import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const Scene = lazy(() => import('./components/Scene.jsx'))
-const HeroOrb = lazy(() => import('./components/HeroOrb.jsx'))
 
 const isLite = () =>
   typeof window !== 'undefined' &&
@@ -120,10 +119,10 @@ export default function App() {
       gsap.from('.steps__line i', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 70%', end: 'bottom 60%', scrub: true } })
       // hero
       gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
-      gsap.from('.hero__orb', { scale: 0.6, opacity: 0, duration: 1.8, ease: 'expo.out', delay: intro + 0.1 })
+      gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
       gsap.from('.hero__foot > *, .hero__bar', { y: 20, opacity: 0, duration: 1, stagger: 0.08, delay: intro + 0.8, ease: 'power3.out' })
       gsap.to('.hero__word span', { yPercent: -35, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.to('.hero__orb', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to('.hero__fig', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
       // line icons draw themselves in
       gsap.utils.toArray('.icon').forEach((ic) => {
         gsap.fromTo(ic.querySelectorAll('path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, stagger: 0.12, ease: 'power2.inOut', scrollTrigger: { trigger: ic, start: 'top 90%' } })
@@ -225,7 +224,9 @@ export default function App() {
         {/* 1 ── Hero ─────────────────────────────────────── */}
         <section id="top" className="hero" onPointerMove={heroMove} onPointerLeave={heroLeave}>
           <div className="hero__halo" aria-hidden="true" />
-          <Suspense fallback={null}><HeroOrb /></Suspense>
+          <div className="hero__fig">
+            <img className="hero__me" src={`${import.meta.env.BASE_URL}kishan.webp`} alt={`Portrait of ${profile.name}`} width="1200" height="1568" fetchpriority="high" />
+          </div>
           <h1 className="hero__word chrome" aria-label={`${profile.name} — ${profile.titles.join(', ')}`}>
             <span aria-hidden="true">{first}</span>
           </h1>
