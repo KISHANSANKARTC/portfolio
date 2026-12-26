@@ -8,6 +8,7 @@ import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './
 import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
+import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -19,6 +20,7 @@ const isLite = () =>
 
 const NAV = [
   ['about', 'About'],
+  ['automate', 'Automate'],
   ['experience', 'Experience'],
   ['projects', 'Projects'],
   ['demos', 'AI demos'],
@@ -115,8 +117,6 @@ export default function App() {
       gsap.utils.toArray('.job').forEach((row, i) => {
         gsap.from(row, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 88%' } })
       })
-      // approach timeline line draws with scroll
-      gsap.from('.steps__line i', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 70%', end: 'bottom 60%', scrub: true } })
       // hero
       gsap.from('.hero__word span', { y: 160, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.05 })
       gsap.from('.hero__fig', { y: 120, opacity: 0, duration: 1.5, ease: 'expo.out', delay: intro + 0.25 })
@@ -138,11 +138,6 @@ export default function App() {
     fontsReady.then(() => {
       if (!alive || reduced) return
       ctx.add(() => {
-        // big section headings drift sideways as they pass through the viewport
-        gsap.utils.toArray('h2.big').forEach((h) => {
-          const dir = h.classList.contains('right') ? 1 : -1
-          gsap.fromTo(h, { x: -60 * dir }, { x: 60 * dir, ease: 'none', immediateRender: false, scrollTrigger: { trigger: h, start: 'top bottom', end: 'bottom top', scrub: true } })
-        })
         // chrome headings rise out of a clip mask as one piece (per-letter gradient text mis-paints in Chrome)
         gsap.utils.toArray('[data-split]:not(.quote)').forEach((el) => {
           gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)', y: 70 }, { clipPath: 'inset(-10% -10% -15% -10%)', y: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
@@ -232,8 +227,8 @@ export default function App() {
           </h1>
           <div className="hero__foot">
             <div className="hero__role">
-              <p><b>AI Automation</b> <i>Engineer</i></p>
-              <span className="muted">Agentic AI Developer · Voice AI Specialist</span>
+              <p><b>Forward Deployed</b> <i>AI Engineer</i></p>
+              <span className="muted">AI automation · Agentic AI · Voice AI</span>
             </div>
             <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Hire me <span aria-hidden="true">↗</span></a>
           </div>
@@ -273,6 +268,25 @@ export default function App() {
             ))}
           </div>
           <blockquote className="quote" data-split>“{profile.philosophy}”</blockquote>
+        </section>
+
+        {/* Your company, automated: 3D story + graphs */}
+        <section id="automate">
+          <div className="block block--head">
+            <div className="block__head split">
+              <h2 className="big" data-split><span className="white">Your company,</span><br /><span className="chrome">automated.</span></h2>
+              <p className="muted" data-reveal>Hire me and this is what changes. Scroll through a company before, during and after I join it.</p>
+            </div>
+          </div>
+          <CompanyStory lite={lite} />
+          <div className="block panels">
+            <ProcessRace />
+            <Savings />
+            <div className="panels__cta">
+              <p>Which process would you hand over first?</p>
+              <a className="btn" data-magnetic href="#contact" onClick={go('contact')}>Tell me about it ↗</a>
+            </div>
+          </div>
         </section>
 
         {/* 3 ── Experience ───────────────────────────────── */}
@@ -346,9 +360,9 @@ export default function App() {
 
         {/* 7 ── Stack ────────────────────────────────────── */}
         <section id="stack" className="block">
-          <div className="block__head">
-            <span className="eyebrow">Technical expertise</span>
-            <h2 className="chrome big right" data-split>The stack.</h2>
+          <div className="block__head split">
+            <h2 className="big" data-split><span className="white">The</span><br /><span className="chrome">stack.</span></h2>
+            <p className="muted" data-reveal>The models, platforms and code I use to connect a business end to end.</p>
           </div>
           <div className="stack" data-stagger>
             {expertise.map((g, i) => (
@@ -384,7 +398,6 @@ export default function App() {
             <p className="muted" data-reveal>I don’t treat automation as connecting one app to another. I treat it as an engineering problem.</p>
           </div>
           <div className="steps">
-            <div className="steps__line" aria-hidden="true"><i /></div>
             <ol className="steps__list">
               {approach.map((st, i) => (
                 <li className="steps__item" key={st} data-reveal>

@@ -4,7 +4,7 @@
 export const profile = {
   name: 'Kishan Sankar',
   role: 'AI Automation Engineer',
-  titles: ['AI Automation Engineer', 'Agentic AI Developer', 'Voice AI Specialist'],
+  titles: ['Forward Deployed AI Engineer', 'AI Automation Engineer', 'Agentic AI Developer', 'Voice AI Specialist'],
   location: 'Dubai, United Arab Emirates',
   email: 'kishansankar1082@gmail.com',
   links: [
@@ -267,3 +267,35 @@ export const agentDemo = {
     { kind: 'tool', text: 'update_ats() · send_invites()', result: 'ATS updated · invites sent' },
   ],
 }
+
+// "Your company, automated": captions for the four stages of the 3D company.
+export const story = [
+  { title: 'Today, people are the integration', text: 'Someone copies data between apps, chases approvals and re-types the same details. Work queues up at every desk.' },
+  { title: 'I join your team', text: 'As a forward deployed engineer I sit with the people doing the work, map each process and find what can run without them.' },
+  { title: 'I connect your systems', text: 'AI agents and workflows link your CRM, inbox, documents and calls through APIs and webhooks.' },
+  { title: 'The repetitive work runs itself', text: 'Requests are handled as they arrive. Your people approve the exceptions and get their time back.' },
+]
+
+// Example processes: [step, minutes, done by a person?]. Timings are illustrative and labelled so on the page.
+export const processes = [
+  { dept: 'Recruitment', event: 'A CV arrives for an open role',
+    manual: [['Open and read the CV', 10, 1], ['Compare with the job', 12, 1], ['Type details into the ATS', 8, 1], ['Call to arrange an interview', 15, 1], ['Send confirmations', 5, 1]],
+    auto: [['Read and score the CV', 1], ['Update the ATS', 1], ['Recruiter approves', 3, 1], ['Book and confirm', 1]] },
+  { dept: 'Sales', event: 'A lead fills in your website form',
+    manual: [['Notice the email', 20, 1], ['Look up the company', 10, 1], ['Add it to the CRM', 6, 1], ['Write a reply', 12, 1], ['Set a reminder', 2, 1]],
+    auto: [['Enrich and qualify', 1], ['Create the CRM record', 1], ['Rep approves the reply', 3, 1], ['Send and schedule', 1]] },
+  { dept: 'Finance', event: 'A deal closes and needs an invoice',
+    manual: [['Ask for the deal details', 15, 1], ['Fill in the template', 12, 1], ['Check the numbers', 8, 1], ['Email the client', 5, 1], ['Log it in the sheet', 5, 1]],
+    auto: [['Pull the deal from the CRM', 1], ['Generate the invoice', 1], ['Finance approves', 3, 1], ['Send and log it', 1]] },
+  { dept: 'Support', event: 'A customer asks where their order is',
+    manual: [['Ticket waits in the inbox', 25, 1], ['Find the order', 6, 1], ['Ask another team', 14, 1], ['Write the answer', 6, 1]],
+    auto: [['Understand the question', 1], ['Look up the order', 1], ['Agent checks the reply', 2, 1], ['Send and tag', 1]] },
+  { dept: 'Marketing', event: 'A new post is ready to publish',
+    manual: [['Resize for each channel', 15, 1], ['Write each caption', 20, 1], ['Post one by one', 12, 1], ['Update the calendar', 5, 1]],
+    auto: [['Draft each caption', 1], ['Prepare the formats', 1], ['Marketer approves', 4, 1], ['Publish and log', 1]] },
+  { dept: 'HR', event: 'A new employee signs their contract',
+    manual: [['Create the accounts', 25, 1], ['Prepare the documents', 20, 1], ['Email each team', 10, 1], ['Update HR records', 8, 1]],
+    auto: [['Create accounts', 2], ['Generate documents', 1], ['HR reviews', 4, 1], ['Notify and record', 1]] },
+]
+
+export const savingsDefaults = { people: 10, hours: 8, rate: 60, share: 60 }
