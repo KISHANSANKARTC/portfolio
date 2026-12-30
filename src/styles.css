@@ -732,3 +732,8 @@ main::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
   .solve__head h2 { font-size: 10.6vw; }
   .solve__head p { max-width: none; text-shadow: 0 0 14px #080808, 0 0 6px #080808; }
 }
+@media (max-width: 560px) {
+  .hero__cta { gap: .45rem; }
+  .hero__cta > * { flex: 1 1 auto; white-space: nowrap; padding-inline: .85rem; font-size: .82rem; }
+}
+@media (max-width: 380px) { .hero__cta { gap: .35rem; } .hero__cta > * { padding-inline: .6rem; font-size: .78rem; gap: .3rem; } }

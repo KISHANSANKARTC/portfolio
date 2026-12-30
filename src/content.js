@@ -7,6 +7,7 @@ export const profile = {
   titles: ['Forward Deployed AI Engineer', 'AI Automation Engineer', 'Agentic AI Developer', 'Voice AI Specialist'],
   location: 'Dubai, United Arab Emirates',
   email: 'kishansankar1082@gmail.com',
+  cv: 'Kishan-Sankar-CV.pdf', // file in the public folder; replace it there to update the CV
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kishan-sankar-45b47a1b3/' },
     { label: 'GitHub', href: 'https://github.com/KISHANSANKARTC' },

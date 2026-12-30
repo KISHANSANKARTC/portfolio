@@ -229,6 +229,7 @@ export default function App() {
             <div className="hero__cta">
               <a className="btn btn--ink" data-magnetic href="#automate" onClick={go('automate')}>See how it works</a>
               <a className="round" data-magnetic href="#contact" onClick={go('contact')}>Hire me <span aria-hidden="true">↗</span></a>
+              <a className="round" data-magnetic href={profile.cv} target="_blank" rel="noreferrer">View CV <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div className="hero__bar" aria-hidden="true">
@@ -413,6 +414,7 @@ export default function App() {
           <a className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email}</a>
           <div className="contact__row" data-stagger>
             <a className="btn" data-magnetic href={`mailto:${profile.email}?subject=Let's%20talk%20about%20AI%20automation`}>Send a message ↗</a>
+            <a className="round" data-magnetic href={profile.cv} target="_blank" rel="noreferrer">View CV ↗</a>
             {profile.links.map((l) => <a key={l.label} className="round" data-magnetic href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
           </div>
         </section>
