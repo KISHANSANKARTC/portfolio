@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { GLYPHS, CAP } from '../glyphs.js'
-import { prefersReducedMotion, scroll } from '../scroll.js'
+import { prefersReducedMotion } from '../scroll.js'
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils
 const SIZE = 3 // world units per em
@@ -96,7 +96,8 @@ function Name({ onReady }) {
     const k = clock.current
     k.t += reduced ? 0 : dt
     if (k.start === null) {
-      if (scroll.entered) k.start = performance.now()
+      const l = document.querySelector('.loader')
+      if (!l || l.style.display === 'none' || l.getBoundingClientRect().bottom < window.innerHeight * 0.8) k.start = performance.now()
     }
     // wall clock, so the entrance takes the same time on slow devices
     const since = reduced ? 10 : k.start === null ? -1 : (performance.now() - k.start) / 1000

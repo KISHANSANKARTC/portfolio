@@ -11,13 +11,12 @@ import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import { MissingGear, HowIHelp } from './components/WhyMe.jsx'
 import Solve from './components/Solve.jsx'
-import Splash from './components/Splash.jsx'
 import Reasons from './components/Reasons.jsx'
 import Guard from './components/Guard.jsx'
 import Icon, { STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
-gsap.ticker.lagSmoothing(0) // animate in real time on slow devices
+gsap.ticker.lagSmoothing(0) // animate in real time so slow devices never wait on the loader
 const Name3D = lazy(() => import('./components/Name3D.jsx'))
 const Scene = lazy(() => import('./components/Scene.jsx'))
 
@@ -46,12 +45,11 @@ export default function App() {
   const [ready3d, setReady3d] = useState(false)
   const onReady3d = useCallback(() => setReady3d(true), [])
   const [openJob, setOpenJob] = useState(0)
-  const [splash, setSplash] = useState(() => !prefersReducedMotion() && window.scrollY < 20 && !window.location.hash)
+  const [showLoader] = useState(() => !prefersReducedMotion())
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const intro = splash ? 1.25 : 0 // hero waits for the splash
-    if (!splash) scroll.entered = true
+    const intro = reduced ? 0 : 1.4 // hero waits for the loader
     let lenis
     let raf
     if (!reduced) {
@@ -102,7 +100,25 @@ export default function App() {
       })
       if (reduced) return
 
-      if (splash) lenis?.stop()
+      // intro loader: count to 100, then lift the curtain
+      if (document.querySelector('.loader')) {
+        lenis?.stop()
+        const n = { v: 0 }
+        gsap
+          .timeline()
+          .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { const el = document.querySelector('.loader__n'); if (el) el.textContent = Math.round(n.v) } })
+          .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
+          .to('.loader', {
+            yPercent: -100,
+            duration: 0.8,
+            ease: 'power4.inOut',
+            onComplete: () => {
+              const el = document.querySelector('.loader')
+              if (el) el.style.display = 'none'
+              lenis?.start()
+            },
+          })
+      }
 
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
@@ -175,15 +191,11 @@ export default function App() {
     <div ref={root}>
       <a className="skip" href="#main">Skip to content</a>
       <div className="progress" aria-hidden="true" />
-      {splash && (
-        <Splash
-          onReveal={() => { scroll.entered = true }}
-          onDone={() => {
-            scroll.entered = true
-            setSplash(false)
-            scroll.lenis?.start()
-          }}
-        />
+      {showLoader && (
+        <div className="loader" aria-hidden="true">
+          <span className="loader__name">{profile.name} — {profile.titles.join(' · ')}</span>
+          <span className="loader__n">0</span>
+        </div>
       )}
       <Guard fallback={<div className="scene" />}>
         <Suspense fallback={<div className="scene" />}><Scene lite={lite} /></Suspense>
