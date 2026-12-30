@@ -299,3 +299,31 @@ export const processes = [
 ]
 
 export const savingsDefaults = { people: 10, hours: 8, rate: 60, share: 60 }
+
+// "What is slowing you down?": flow steps are [step, person who stays in control?].
+export const problems = [
+  { icon: 'plug', pain: 'We copy data between apps', title: 'Type it once, see it everywhere',
+    text: 'I connect your CRM, sheets and tools through APIs and webhooks, so a change in one place updates the rest.',
+    flow: [['Record changes'], ['Data is checked and matched'], ['Every app is updated'], ['Mismatches are flagged', 'Your team decides']],
+    result: 'one version of the truth and no re-typing.' },
+  { icon: 'wave', pain: 'We are too slow to reply', title: 'A reply is ready while the lead is still warm',
+    text: 'An AI agent reads each message, looks up the customer and drafts the answer. Your team approves it before it goes out.',
+    flow: [['Message arrives'], ['Agent finds the context'], ['Reply is drafted'], ['Reply is sent', 'Your team approves']],
+    result: 'faster replies, still in your own voice.' },
+  { icon: 'target', pain: 'Hiring takes too long', title: 'Recruiters talk to the right people first',
+    text: 'I have built CV screening, AI voice interviews and interview booking for recruitment, so I know where the hours go.',
+    flow: [['CV arrives'], ['Scored against the job'], ['AI voice screening call'], ['Interview is booked', 'Recruiter chooses']],
+    result: 'a ranked shortlist with reasons, not a pile of CVs.' },
+  { icon: 'layers', pain: 'Paperwork eats our day', title: 'Contracts and invoices write themselves',
+    text: 'Documents are filled from the data you already have, then sent, stored and logged.',
+    flow: [['Deal is agreed'], ['Details are pulled in'], ['Document is generated'], ['Sent and filed', 'Your team signs off']],
+    result: 'fewer mistakes and nothing waiting on a template.' },
+  { icon: 'spark', pain: 'We want AI but do not know where to start', title: 'Start with one process that pays back',
+    text: 'I sit with your team, map how work really moves and pick the first process worth automating. Then I build it.',
+    flow: [['Watch the real process'], ['Find the biggest waste'], ['Pick one to fix', 'You choose'], ['Build, test, go live']],
+    result: 'a working system, not a slide deck.' },
+  { icon: 'shield', pain: 'Our automations keep breaking', title: 'Built to fail safely',
+    text: 'I rebuild fragile workflows with error handling, retries, monitoring and a human checkpoint where it matters.',
+    flow: [['Step fails'], ['Retried automatically'], ['Fallback takes over'], ['Alert with the cause', 'Your team is told']],
+    result: 'automation you can trust when nobody is watching.' },
+]

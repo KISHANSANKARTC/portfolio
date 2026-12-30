@@ -9,6 +9,7 @@ import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
+import { MissingGear, HowIHelp } from './components/WhyMe.jsx'
 import Guard from './components/Guard.jsx'
 import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
@@ -403,9 +404,12 @@ export default function App() {
         {/* 10 ── Why hire me ─────────────────────────────── */}
         <section id="why" className="block">
           <div className="block__head split">
-            <h2 className="big" data-split><span className="white">Why hire</span><br /><span className="chrome">Kishan?</span></h2>
-            <p className="muted" data-reveal>Eight reasons teams bring me in to design, build and run their AI systems.</p>
+            <h2 className="big" data-split><span className="white">Why your</span><br /><span className="chrome">business needs me.</span></h2>
+            <p className="muted" data-reveal>What changes when I am on your team, and how I can help with the problem you have today.</p>
           </div>
+          <MissingGear lite={lite} />
+          <HowIHelp />
+          <h3 className="why__title" data-reveal>Eight reasons to choose me</h3>
           <div className="why" data-stagger>
             {whyHire.map((w, i) => (
               <article className="why__card glass" data-spot key={w.title}>
