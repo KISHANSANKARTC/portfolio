@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile, experience, marquee, stats, architectures, expertise, approach, whyHire, certifications, education } from './content.js'
+import { profile, experience, marquee, stats, architectures, expertise, approach, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
 import Archive from './components/Archive.jsx'
@@ -10,8 +10,9 @@ import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import { MissingGear, HowIHelp } from './components/WhyMe.jsx'
+import Reasons from './components/Reasons.jsx'
 import Guard from './components/Guard.jsx'
-import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
+import Icon, { STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 gsap.ticker.lagSmoothing(0) // animate in real time so slow devices never wait on the loader
@@ -77,7 +78,10 @@ export default function App() {
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       if (bar) bar.style.transform = `scaleX(${scroll.progress})`
       const ar = document.querySelector('.archive')?.getBoundingClientRect()
-      nav?.classList.toggle('on-light', (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40))
+      const fr = document.querySelector('.film')?.getBoundingClientRect()
+      const onFilm = !!fr && fr.top < 40 && fr.bottom > 40
+      nav?.classList.toggle('on-lime', onFilm)
+      nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40))
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -409,16 +413,7 @@ export default function App() {
           </div>
           <MissingGear lite={lite} />
           <HowIHelp />
-          <h3 className="why__title" data-reveal>Eight reasons to choose me</h3>
-          <div className="why" data-stagger>
-            {whyHire.map((w, i) => (
-              <article className="why__card glass" data-spot key={w.title}>
-                <span className="why__top"><Icon name={WHY_ICONS[i]} /><span className="why__n">{pad(i + 1)}</span></span>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
-              </article>
-            ))}
-          </div>
+          <Reasons lite={lite} onContact={go('contact')} />
         </section>
 
         {/* 11 ── Contact ─────────────────────────────────── */}
