@@ -33,12 +33,21 @@
         "sameAs": ["https://www.linkedin.com/in/kishan-sankar-45b47a1b3/", "https://github.com/KISHANSANKARTC"]
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=block" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
+    <!-- Plain version, shown only if the app cannot start -->
+    <div id="plain" hidden style="background:#f3f3f0;min-height:100vh;overflow:hidden">
+      <div style="max-width:34rem;margin:18vh auto;padding:0 1.5rem;font:17px/1.6 system-ui,sans-serif;color:#0b0b0c">
+        <h1 style="font-size:2.4rem;line-height:1.1;margin:0 0 .6rem">Kishan Sankar</h1>
+        <p>Forward Deployed AI Engineer in Dubai. I find the repetitive work in your company and build AI that does it.</p>
+        <p><a href="mailto:kishansankar1082@gmail.com">kishansankar1082@gmail.com</a><br /><a href="https://www.linkedin.com/in/kishan-sankar-45b47a1b3/">LinkedIn</a> · <a href="https://github.com/KISHANSANKARTC">GitHub</a></p>
+      </div>
+    </div>
+    <noscript><style>#plain{display:block!important}</style></noscript>
+    <script>
+      setInterval(function () { document.getElementById('plain').hidden = !!document.getElementById('root').childElementCount || performance.now() < 6000 }, 1000)
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

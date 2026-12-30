@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,6 +9,7 @@ import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
+import Guard from './components/Guard.jsx'
 import Icon, { WHY_ICONS, STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -32,13 +33,6 @@ const NAV = [
 ]
 
 const pad = (n) => String(n).padStart(2, '0')
-
-// If WebGL is unavailable the plain text name stays in place.
-class Guard extends Component {
-  state = { bad: false }
-  static getDerivedStateFromError() { return { bad: true } }
-  render() { return this.state.bad ? null : this.props.children }
-}
 
 export default function App() {
   const root = useRef(null)
@@ -105,14 +99,15 @@ export default function App() {
         const n = { v: 0 }
         gsap
           .timeline()
-          .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => (document.querySelector('.loader__n').textContent = Math.round(n.v)) })
+          .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { const el = document.querySelector('.loader__n'); if (el) el.textContent = Math.round(n.v) } })
           .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
           .to('.loader', {
             yPercent: -100,
             duration: 0.8,
             ease: 'power4.inOut',
             onComplete: () => {
-              document.querySelector('.loader').style.display = 'none'
+              const el = document.querySelector('.loader')
+              if (el) el.style.display = 'none'
               lenis?.start()
             },
           })
@@ -194,9 +189,9 @@ export default function App() {
           <span className="loader__n">0</span>
         </div>
       )}
-      <Suspense fallback={<div className="scene" />}>
-        <Scene lite={lite} />
-      </Suspense>
+      <Guard fallback={<div className="scene" />}>
+        <Suspense fallback={<div className="scene" />}><Scene lite={lite} /></Suspense>
+      </Guard>
 
       <header className="nav">
         <a className="nav__logo" href="#top" onClick={go('top')}>

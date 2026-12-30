@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { story, processes, savingsDefaults } from '../content.js'
+import { story, processes, savingsDefaults, architectures } from '../content.js'
 import { prefersReducedMotion } from '../scroll.js'
+
+import Flow from './Flow.jsx'
+import Guard from './Guard.jsx'
 
 const Company3D = lazy(() => import('./Company3D.jsx'))
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -84,7 +87,7 @@ export function CompanyStory({ lite }) {
           </div>
         </div>
         <div className="co__stage" role="img" aria-label="3D model of a company: six departments passing work by hand become connected through one AI hub">
-          {loaded && <Suspense fallback={null}><Company3D progress={progress} active={active} lite={lite} /></Suspense>}
+          {loaded && <Guard fallback={<div className="co__flat"><Flow flow={architectures[1]} /></div>}><Suspense fallback={null}><Company3D progress={progress} active={active} lite={lite} /></Suspense></Guard>}
         </div>
       </div>
     </div>
