@@ -50,7 +50,7 @@ export default function App() {
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const intro = splash ? 0.9 : 0 // hero waits for the splash
+    const intro = splash ? 1.25 : 0 // hero waits for the splash
     if (!splash) scroll.entered = true
     let lenis
     let raf
@@ -177,7 +177,7 @@ export default function App() {
       <div className="progress" aria-hidden="true" />
       {splash && (
         <Splash
-          onBurst={() => { scroll.entered = true }}
+          onReveal={() => { scroll.entered = true }}
           onDone={() => {
             scroll.entered = true
             setSplash(false)
