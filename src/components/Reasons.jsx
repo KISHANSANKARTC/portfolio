@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { whyHire } from '../content.js'
 import { prefersReducedMotion } from '../scroll.js'
+import { lazy3d } from '../lazy3d.js'
 import Guard, { hasWebGL } from './Guard.jsx'
 
-const Crack3D = lazy(() => import('./Crack3D.jsx'))
+const Crack3D = lazy3d(() => import('./Crack3D.jsx'))
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const seg = (v, a, b) => clamp((v - a) / (b - a))
 const ss = (k) => k * k * (3 - 2 * k)

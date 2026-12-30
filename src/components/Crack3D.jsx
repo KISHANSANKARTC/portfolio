@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
@@ -267,8 +267,20 @@ function Shot({ film }) {
 }
 
 export default function Crack3D({ film, active, lite }) {
+  // if the browser drops the graphics context (many 3D scenes, low memory), start this one again
+  const [run, setRun] = useState(0)
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
+  const watch = useCallback(({ gl }) => {
+    gl.domElement.addEventListener('webglcontextlost', () => {
+      setTimeout(() => { if (live.current && gl.domElement.isConnected) setRun((n) => (n < 4 ? n + 1 : n)) }, 400)
+    }, { once: true })
+  }, [])
   return (
-    <Canvas camera={{ fov: 30, position: [0, 0, 12] }} dpr={lite ? [1, 1.5] : [1, 1.75]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
+    <Canvas key={run} onCreated={watch} camera={{ fov: 30, position: [0, 0, 12] }} dpr={lite ? [1, 1.5] : [1, 1.75]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
       <Shot film={film} />
     </Canvas>
   )

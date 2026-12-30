@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, experience, marquee, stats, architectures, expertise, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
+import { lazy3d, preload3d } from './lazy3d.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
 import Archive from './components/Archive.jsx'
 import Demos from './components/Demos.jsx'
@@ -17,8 +18,8 @@ import Icon, { STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 gsap.ticker.lagSmoothing(0) // animate in real time so slow devices never wait on the loader
-const Name3D = lazy(() => import('./components/Name3D.jsx'))
-const Scene = lazy(() => import('./components/Scene.jsx'))
+const Name3D = lazy3d(() => import('./components/Name3D.jsx'))
+const Scene = lazy3d(() => import('./components/Scene.jsx'))
 
 const isLite = () =>
   typeof window !== 'undefined' &&
@@ -46,6 +47,8 @@ export default function App() {
   const onReady3d = useCallback(() => setReady3d(true), [])
   const [openJob, setOpenJob] = useState(0)
   const [showLoader] = useState(() => !prefersReducedMotion())
+
+  useEffect(preload3d, [])
 
   useEffect(() => {
     const reduced = prefersReducedMotion()

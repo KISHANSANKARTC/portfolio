@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { problems, profile } from '../content.js'
 import { prefersReducedMotion, scroll } from '../scroll.js'
+import { lazy3d } from '../lazy3d.js'
 import Guard from './Guard.jsx'
 import Icon from './Icon.jsx'
 import { HUB, PARTS, meshed, outline } from './gear.js'
 
-const Gears3D = lazy(() => import('./Gears3D.jsx'))
+const Gears3D = lazy3d(() => import('./Gears3D.jsx'))
 
 // Flat version of the machine for browsers without WebGL.
 function GearsFlat({ on }) {

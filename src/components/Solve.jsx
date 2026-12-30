@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { approach } from '../content.js'
 import { prefersReducedMotion, scroll } from '../scroll.js'
+import { lazy3d } from '../lazy3d.js'
 import Guard from './Guard.jsx'
 import Icon from './Icon.jsx'
 
-const Vortex3D = lazy(() => import('./Vortex3D.jsx'))
+const Vortex3D = lazy3d(() => import('./Vortex3D.jsx'))
 const N = approach.length
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const seg = (v, a, b) => clamp((v - a) / (b - a))

@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { story, processes, savingsDefaults, architectures } from '../content.js'
 import { prefersReducedMotion } from '../scroll.js'
 
 import Flow from './Flow.jsx'
+import { lazy3d } from '../lazy3d.js'
 import Guard from './Guard.jsx'
 
-const Company3D = lazy(() => import('./Company3D.jsx'))
+const Company3D = lazy3d(() => import('./Company3D.jsx'))
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const nf = (v) => Math.round(v).toLocaleString('en-US')
 
