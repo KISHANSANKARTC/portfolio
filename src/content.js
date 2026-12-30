@@ -119,6 +119,7 @@ export const projects = [
     flagship: true,
     title: 'Onyx AI',
     subtitle: 'AI-powered recruitment platform',
+    short: 'Takes hiring from sourcing and screening to AI voice interviews and evaluation in one platform.', // on the project card
     category: ['AI Recruitment', 'Agentic AI', 'ATS', 'Workflow Automation'],
     role: 'AI Automation Engineer · AI Agent Developer · Platform Development Contributor',
     overview:
@@ -147,6 +148,7 @@ export const projects = [
     id: 'sara',
     title: 'Sara',
     subtitle: 'AI voice recruiter',
+    short: 'Holds natural conversations with candidates and turns their answers into structured data.', // on the project card
     category: ['Voice AI', 'Conversational AI', 'Recruitment Automation'],
     overview:
       'An AI-powered voice recruiter that holds natural conversations with candidates and collects structured recruitment information.',
@@ -159,6 +161,7 @@ export const projects = [
     id: 'agents',
     title: 'AI Agents',
     subtitle: 'Claude & OpenAI agent workflows',
+    short: 'Agents that carry out real business tasks with your tools, not just generate text.', // on the project card
     category: ['Agentic AI', 'LLM Engineering', 'AI Orchestration'],
     overview: 'Agent workflows that go beyond Q&A chatbots — agents that perform meaningful business tasks, not just generate text.',
     capabilities: ['Tool calling', 'LLM decision-making', 'Prompt engineering & context management', 'API-connected agents', 'Structured outputs', 'Multi-step workflows', 'Human-in-the-loop approvals', 'Fallbacks & exception handling'],
@@ -169,6 +172,7 @@ export const projects = [
     id: 'workflows',
     title: 'Workflow Automation',
     subtitle: 'Large-scale business process automation',
+    short: 'Workflows across Make.com, Zapier and n8n for HR, recruitment, marketing and operations.', // on the project card
     category: ['Business Process Automation', 'Workflow Engineering'],
     overview:
       'Automation workflows built and deployed across Make.com, Zapier and n8n, covering HR, recruitment, marketing and operations.',
@@ -180,6 +184,7 @@ export const projects = [
     id: 'crm',
     title: 'Internal CRM',
     subtitle: 'CRM & business process automation',
+    short: 'Contracts, invoices, data and notifications handled automatically, so there is less admin.', // on the project card
     category: ['CRM Development', 'Business Automation'],
     overview: 'Internal CRM systems that cut manual admin work — automated contracts, invoices, data management and notifications.',
     capabilities: ['Contract generation', 'Invoice generation', 'CRM data management', 'Customer & employee data', 'Automated notifications', 'External app integrations'],
@@ -189,6 +194,7 @@ export const projects = [
     id: 'apis',
     title: 'API Integrations',
     subtitle: 'Third-party systems, connected',
+    short: 'Business apps and AI models connected to each other through APIs and webhooks.', // on the project card
     category: ['Backend Integration', 'API Engineering'],
     overview: 'Connecting business applications and services through APIs and webhooks — including connecting AI models to external business tools.',
     capabilities: ['REST APIs', 'Webhook development', 'Auth & authorization', 'JSON transformation', 'Database integration', 'Event-driven automation', 'Error handling & debugging'],
@@ -198,6 +204,7 @@ export const projects = [
     id: 'apps',
     title: 'AI Applications',
     subtitle: 'AI-powered app development',
+    short: 'Working apps and prototypes with frontend, backend, database and AI joined up.', // on the project card
     category: ['AI Applications', 'Full-Stack Development'],
     overview: 'AI-powered applications and prototypes — frontend, backend, database and workflow-connected tools.',
     capabilities: ['AI app development', 'Frontend & backend integration', 'Database-driven apps', 'AI business tools', 'Auth & app logic', 'UI development'],

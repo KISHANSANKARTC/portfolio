@@ -6,7 +6,7 @@ import { profile, experience, marquee, stats, architectures, expertise, certific
 import { scroll, prefersReducedMotion } from './scroll.js'
 import { lazy3d, preload3d } from './lazy3d.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
-import Archive from './components/Archive.jsx'
+import Work from './components/Work.jsx'
 import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
@@ -81,11 +81,10 @@ export default function App() {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       if (bar) bar.style.transform = `scaleX(${scroll.progress})`
-      const ar = document.querySelector('.archive')?.getBoundingClientRect()
       const fr = document.querySelector('.film')?.getBoundingClientRect()
       const onFilm = !!fr && fr.top < 40 && fr.bottom > 40
       nav?.classList.toggle('on-lime', onFilm)
-      nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40) || !!document.querySelector('.solve[data-light="1"]'))
+      nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || !!document.querySelector('.solve[data-light="1"]'))
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('navcheck', onScroll)
@@ -329,10 +328,10 @@ export default function App() {
         <section id="projects" className="block">
           <div className="block__head split">
             <h2 className="big" data-split><span className="white">Featured</span><br /><span className="chrome">Work.</span></h2>
-            <p className="muted" data-reveal>Seven major projects, shelved like an archive. Drag or use the arrows, then click the cover to open the full case study.</p>
+            <p className="muted" data-reveal>Seven projects. Swipe through them, then open any one for the full case study.</p>
           </div>
         </section>
-        <Archive />
+        <Work />
 
         {/* 5 ── AI demos ─────────────────────────────────── */}
         <section id="demos" className="block">

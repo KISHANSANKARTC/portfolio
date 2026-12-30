@@ -1,22 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { scroll, prefersReducedMotion } from '../scroll.js'
 import Flow from './Flow.jsx'
-import { CoverArt } from './Tape.jsx'
-
-// ink blots that reveal the poster: cx, cy, delay (ms)
-const BLOTS = [[150, 330, 0], [340, 600, 120], [250, 120, 220], [90, 760, 300], [400, 250, 360], [260, 860, 420], [230, 470, 180]]
+import WorkArt, { themeOf } from './WorkArt.jsx'
 
 const insetFrom = (dlg, rect) => {
   const D = dlg.getBoundingClientRect()
   const c = (v) => Math.max(0, v).toFixed(1)
-  return `inset(${c(rect.top - D.top)}px ${c(D.right - rect.right)}px ${c(D.bottom - rect.bottom)}px ${c(rect.left - D.left)}px round 4px)`
+  return `inset(${c(rect.top - D.top)}px ${c(D.right - rect.right)}px ${c(D.bottom - rect.bottom)}px ${c(rect.left - D.left)}px round 28px)`
 }
 
-// Full case study. When opened from a tape, the sheet grows out of the cover (clip-path)
-// and the poster bleeds in like ink; closing shrinks it back into the cover.
-export function CaseStudy({ project, index, getOrigin, onClose }) {
+// Full case study. The sheet grows out of the project card (clip-path) and
+// closing shrinks it back into the card.
+export function CaseStudy({ project, getOrigin, onClose }) {
   const dlg = useRef(null)
-  const blots = useRef(null)
   const closing = useRef(false)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -38,25 +34,9 @@ export function CaseStudy({ project, index, getOrigin, onClose }) {
       })
     }
 
-    // ink bleed: grow each blot from 0 to r=720 (ease-out cubic)
-    const circles = [...blots.current.querySelectorAll('circle')]
-    const t0 = performance.now() + (reduced ? -5000 : fromCover ? 520 : 150)
-    let raf
-    const grow = (now) => {
-      let busy = false
-      circles.forEach((c, i) => {
-        const t = Math.min(1, Math.max(0, (now - t0 - BLOTS[i][2]) / 1250))
-        c.setAttribute('r', (720 * (1 - Math.pow(1 - t, 3))).toFixed(1))
-        if (t < 1) busy = true
-      })
-      if (busy) raf = requestAnimationFrame(grow)
-    }
-    raf = requestAnimationFrame(grow)
-
     const close = () => onCloseRef.current()
     d.addEventListener('close', close)
     return () => {
-      cancelAnimationFrame(raf)
       anims.forEach((a) => a.cancel())
       d.removeEventListener('close', close)
       scroll.lenis?.start()
@@ -96,20 +76,7 @@ export function CaseStudy({ project, index, getOrigin, onClose }) {
             {p.role && <div className="mask"><p className="case__role" data-rise><b>My role:</b> {p.role}</p></div>}
             <div className="mask"><p className="case__overview" data-rise>{p.overview}</p></div>
           </div>
-          <svg className="case__poster" viewBox="0 0 474 900" aria-hidden="true">
-            <defs>
-              <filter id="ink" x="-20%" y="-20%" width="140%" height="140%">
-                <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" />
-                <feDisplacementMap in="SourceGraphic" scale="120" xChannelSelector="R" yChannelSelector="G" />
-              </filter>
-              <mask id="inkmask" maskUnits="userSpaceOnUse" x="0" y="0" width="474" height="900">
-                <g ref={blots} filter="url(#ink)">
-                  {BLOTS.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="0" fill="#fff" />)}
-                </g>
-              </mask>
-            </defs>
-            <g mask="url(#inkmask)"><CoverArt project={p} index={index} /></g>
-          </svg>
+          <div className="case__poster is-on" style={{ '--c-bg': themeOf(p).bg }}><WorkArt project={p} /></div>
         </div>
 
         {(p.problem || p.solution) && (
