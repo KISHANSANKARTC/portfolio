@@ -25,7 +25,7 @@ const filmAt = (s, st) => {
 }
 const HOLD = { wide: 1.2, phone: 2.6 }
 
-// "Eight reasons": one pinned shot scrubbed by scrolling. A hard shell cracks open,
+// "Eight reasons": one pinned shot scrubbed by scrolling. A black box breaks open,
 // eight numbered blocks fly to their reasons, then assemble into a single cube.
 export default function Reasons({ lite, onContact }) {
   const root = useRef(null)
@@ -139,7 +139,7 @@ export default function Reasons({ lite, onContact }) {
         </div>
         <div className="film__text" data-scene="0">
           <h3 className="ln">Eight reasons to choose me</h3>
-          <p className="ln">Every business has one hard problem. Scroll to crack it open.</p>
+          <p className="ln">Every business has a black box nobody can explain. Scroll to break it open.</p>
         </div>
         <div className="film__text film__text--open" data-scene="1">
           <h3 className="ln">Here is what you get</h3>

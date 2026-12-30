@@ -4,18 +4,19 @@ import * as THREE from 'three'
 
 const { lerp, smoothstep, clamp } = THREE.MathUtils
 const R = 1.5
-const INNER = 1.27
+const OUT = 1.2 // half the width of the box
+const INNER = 1.03
 const SHARDS = 64
 const DROPS = 44
 const SLOTS = Array.from({ length: 8 }, (_, i) => [i % 2 ? 0.5 : -0.5, i % 4 < 2 ? 0.5 : -0.5, i < 4 ? 0.5 : -0.5])
 
 const rand = (seed) => { const x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x) }
 // Jagged break line. Both halves share it, so they close without a gap.
-const zig = (a) => Math.sin(a * 9) * 0.07 + Math.sin(a * 17 + 1) * 0.055 + Math.sin(a * 31 + 2) * 0.03
+const zig = (a) => Math.sin(a * 5 + 0.6) * 0.12 + Math.sin(a * 13 + 1) * 0.05 + Math.sin(a * 29 + 2) * 0.02
 
-// One half of the shell: rough outside, smooth pale inside, broken rim between them.
-function halfShell(sign) {
-  const seg = 180
+// One half of a rounded black box: thick walls and a broken rim between inside and outside.
+function halfBox(sign) {
+  const seg = 240
   const make = (rows, point) => {
     const pos = []
     const idx = []
@@ -33,17 +34,49 @@ function halfShell(sign) {
     g.computeVertexNormals()
     return g
   }
-  const at = (r, v, a) => {
+  const at = (h, v, a) => {
     const t = (v * Math.PI) / 2
-    return [Math.cos(a) * Math.sin(t) * r, sign * Math.cos(t) * r + zig(a) * v ** 5, Math.sin(a) * Math.sin(t) * r]
+    const d = [Math.cos(a) * Math.sin(t), Math.cos(t), Math.sin(a) * Math.sin(t)]
+    // rounded cube: the p-norm pulls the sphere out to flat faces with soft corners
+    const n = h / (Math.abs(d[0]) ** 14 + Math.abs(d[1]) ** 14 + Math.abs(d[2]) ** 14) ** (1 / 14)
+    return [d[0] * n, sign * d[1] * n + zig(a) * v ** 6, d[2] * n]
   }
-  const outer = make(56, (v, a) => {
-    const fibre = Math.sin(a * 41 + Math.sin(v * 9) * 2) * 0.018 + Math.sin(a * 83 + v * 30) * 0.012 + Math.sin(v * 46 + a * 5) * 0.012
-    return at(R + fibre * (1 - v ** 8), v, a)
-  })
-  const inner = make(30, (v, a) => at(INNER, v, a))
-  const rim = make(1, (v, a) => at(lerp(INNER, R, v), 1, a))
-  return { outer, inner, rim }
+  const outer = make(90, (v, a) => at(OUT, v, a)).toNonIndexed()
+  // the "?" is projected straight onto each face
+  const p = outer.attributes.position
+  const uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i += 3) {
+    const m = [0, 1, 2].map((k) => (p.array[i * 3 + k] + p.array[i * 3 + 3 + k] + p.array[i * 3 + 6 + k]) / 3)
+    const f = m.map(Math.abs).indexOf(Math.max(...m.map(Math.abs)))
+    for (let q = 0; q < 3; q++) {
+      const [x, y, z] = [p.getX(i + q), p.getY(i + q), p.getZ(i + q)]
+      const [u, w] = f === 0 ? [-z * Math.sign(m[0]), y] : f === 1 ? [x, -z * Math.sign(m[1])] : [x * Math.sign(m[2]), y]
+      uv[(i + q) * 2] = u / (2 * OUT) + 0.5
+      uv[(i + q) * 2 + 1] = w / (2 * OUT) + 0.5
+    }
+  }
+  outer.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  return { outer, inner: make(40, (v, a) => at(INNER, v, a)), rim: make(1, (v, a) => at(lerp(INNER, OUT, v), 1, a)) }
+}
+
+function questionTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 512
+  const x = c.getContext('2d')
+  x.fillStyle = '#17181a'
+  x.fillRect(0, 0, 512, 512)
+  x.strokeStyle = '#34363b'
+  x.lineWidth = 8
+  x.strokeRect(52, 52, 408, 408)
+  x.fillStyle = '#d4ff1a'
+  x.font = "800 300px 'Bricolage Grotesque', sans-serif"
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  x.fillText('?', 256, 276)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
 }
 
 function numberTexture(n) {
@@ -84,12 +117,12 @@ function Shot({ film }) {
   const shards = useRef()
   const drops = useRef()
   const shadow = useRef()
-  const geo = useMemo(() => [halfShell(1), halfShell(-1)], [])
+  const geo = useMemo(() => [halfBox(1), halfBox(-1)], [])
   const maps = useMemo(() => SLOTS.map((_, i) => numberTexture(i + 1)), [])
   const mats = useMemo(() => ({
-    out: new THREE.MeshStandardMaterial({ color: '#191a1c', roughness: 0.82, side: THREE.DoubleSide }),
-    inn: new THREE.MeshStandardMaterial({ color: '#f4f3ea', roughness: 0.5, side: THREE.DoubleSide }),
-    rim: new THREE.MeshStandardMaterial({ color: '#e2e0d2', roughness: 0.8, side: THREE.DoubleSide }),
+    out: new THREE.MeshStandardMaterial({ map: questionTexture(), roughness: 0.42, metalness: 0.15, side: THREE.DoubleSide }),
+    inn: new THREE.MeshStandardMaterial({ color: '#3a3c41', roughness: 0.6, side: THREE.DoubleSide }),
+    rim: new THREE.MeshStandardMaterial({ color: '#8f9298', roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }),
   }), [])
   const shadowMap = useMemo(shadowTexture, [])
   const bits = useMemo(() => Array.from({ length: SHARDS + DROPS }, (_, i) => {
@@ -105,7 +138,7 @@ function Shot({ film }) {
     const vw = viewport.width
     const vh = viewport.height
     const t = still ? 0 : clock.elapsedTime
-    const S = Math.min(vh * (phone ? 0.17 : 0.235), vw * 0.33) / R // world scale of the shell
+    const S = Math.min(vh * (phone ? 0.17 : 0.235), vw * 0.33) / R // world scale of the box
     const open = smoothstep(p, 0.2, 0.95)
     const burst = smoothstep(p, 0.26, 0.98)
     const gather = smoothstep(p, 1.06, 1.86)
@@ -114,15 +147,15 @@ function Shot({ film }) {
     const cy = lerp(-vh * (phone ? 0.075 : 0.09), vh * (phone ? 0.135 : -0.075), open) // shot centre
     const end = { x: phone ? 0 : vw * 0.2, y: -vh * (phone ? 0.17 : 0.035) }
 
-    // the shell trembles, then splits
+    // the box trembles, then splits
     const shake = still ? 0 : smoothstep(p, 0.04, 0.16) * (1 - smoothstep(p, 0.2, 0.34)) * 0.035
     halves.forEach((h, k) => {
       const dir = k ? -1 : 1
-      const sc = S * lerp(1, phone ? 0.44 : 0.7, open)
-      const gap = open * (phone ? 0.68 : 1.32) * S * R * 0.72
+      const sc = S * lerp(1, phone ? 0.42 : 0.6, open)
+      const gap = open * (phone ? 0.7 : 1.25) * S * R * 0.72
       const x2 = end.x + dir * (phone ? 0.3 * vw : Math.min(vw * 0.17, vh * 0.34))
       const y2 = end.y - vh * (phone ? 0.09 : 0.2)
-      const lean = -0.32
+      const lean = -0.14
       h.current.position.set(
         lerp(-Math.sin(lean) * dir * gap + Math.sin(t * 61) * shake, x2, gather),
         lerp(cy + Math.cos(lean) * dir * gap + float + Math.cos(t * 73) * shake, y2, gather),
@@ -130,8 +163,8 @@ function Shot({ film }) {
       )
       // half 1 opens downwards, half 2 opens upwards; at the end both lie open towards the viewer
       h.current.rotation.set(
-        lerp(0.12 + open * (k ? 0.75 : -0.55), k ? 0.85 : Math.PI + 0.85, gather),
-        lerp(t * 0.12 * (1 - open) + p * 0.9, dir * 0.4, gather),
+        lerp(0.34 + open * (k ? 0.5 : -0.75), k ? 0.85 : Math.PI + 0.85, gather),
+        lerp(-0.55 + (still ? 0 : Math.sin(t * 0.5) * 0.12) * (1 - open) + p * 0.5, dir * 0.4, gather),
         lerp(lean + open * dir * 0.18, dir * -0.25, gather)
       )
       h.current.scale.setScalar(lerp(sc, S * (phone ? 0.42 : 0.5), gather))
@@ -183,7 +216,7 @@ function Shot({ film }) {
       m.visible = p > 0.2
     })
 
-    // frozen splash: shell fragments and droplets, then drawn into the cube
+    // frozen burst: black fragments and white bits, then drawn into the cube
     const place = (mesh, from, count, unit) => {
       for (let i = 0; i < count; i++) {
         const q = bits[from + i]
@@ -227,8 +260,8 @@ function Shot({ film }) {
           <meshStandardMaterial map={maps[i]} roughness={0.45} />
         </mesh>
       ))}
-      <instancedMesh ref={shards} args={[null, null, SHARDS]} frustumCulled={false}><tetrahedronGeometry /><meshStandardMaterial color="#191a1c" roughness={0.8} flatShading /></instancedMesh>
-      <instancedMesh ref={drops} args={[null, null, DROPS]} frustumCulled={false}><sphereGeometry args={[1, 14, 10]} /><meshStandardMaterial color="#ffffff" roughness={0.15} /></instancedMesh>
+      <instancedMesh ref={shards} args={[null, null, SHARDS]} frustumCulled={false}><boxGeometry args={[1.3, 1.3, 1.3]} /><meshStandardMaterial color="#191a1c" roughness={0.8} flatShading /></instancedMesh>
+      <instancedMesh ref={drops} args={[null, null, DROPS]} frustumCulled={false}><boxGeometry args={[1.35, 1.35, 1.35]} /><meshStandardMaterial color="#ffffff" roughness={0.15} /></instancedMesh>
     </>
   )
 }

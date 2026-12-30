@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile, experience, marquee, stats, architectures, expertise, approach, certifications, education } from './content.js'
+import { profile, experience, marquee, stats, architectures, expertise, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
 import Archive from './components/Archive.jsx'
@@ -10,12 +10,14 @@ import Demos from './components/Demos.jsx'
 import Flow from './components/Flow.jsx'
 import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import { MissingGear, HowIHelp } from './components/WhyMe.jsx'
+import Solve from './components/Solve.jsx'
+import Splash from './components/Splash.jsx'
 import Reasons from './components/Reasons.jsx'
 import Guard from './components/Guard.jsx'
 import Icon, { STACK_ICONS } from './components/Icon.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
-gsap.ticker.lagSmoothing(0) // animate in real time so slow devices never wait on the loader
+gsap.ticker.lagSmoothing(0) // animate in real time on slow devices
 const Name3D = lazy(() => import('./components/Name3D.jsx'))
 const Scene = lazy(() => import('./components/Scene.jsx'))
 
@@ -44,11 +46,12 @@ export default function App() {
   const [ready3d, setReady3d] = useState(false)
   const onReady3d = useCallback(() => setReady3d(true), [])
   const [openJob, setOpenJob] = useState(0)
-  const [showLoader] = useState(() => !prefersReducedMotion())
+  const [splash, setSplash] = useState(() => !prefersReducedMotion() && window.scrollY < 20 && !window.location.hash)
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const intro = reduced ? 0 : 1.4 // hero waits for the loader
+    const intro = splash ? 0.9 : 0 // hero waits for the splash
+    if (!splash) scroll.entered = true
     let lenis
     let raf
     if (!reduced) {
@@ -81,9 +84,10 @@ export default function App() {
       const fr = document.querySelector('.film')?.getBoundingClientRect()
       const onFilm = !!fr && fr.top < 40 && fr.bottom > 40
       nav?.classList.toggle('on-lime', onFilm)
-      nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40))
+      nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || (!!ar && ar.top < 40 && ar.bottom > 40) || !!document.querySelector('.solve[data-light="1"]'))
     }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('navcheck', onScroll)
     onScroll()
 
     const ctx = gsap.context(() => {
@@ -98,25 +102,7 @@ export default function App() {
       })
       if (reduced) return
 
-      // intro loader: count to 100, then lift the curtain
-      if (document.querySelector('.loader')) {
-        lenis?.stop()
-        const n = { v: 0 }
-        gsap
-          .timeline()
-          .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { const el = document.querySelector('.loader__n'); if (el) el.textContent = Math.round(n.v) } })
-          .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
-          .to('.loader', {
-            yPercent: -100,
-            duration: 0.8,
-            ease: 'power4.inOut',
-            onComplete: () => {
-              const el = document.querySelector('.loader')
-              if (el) el.style.display = 'none'
-              lenis?.start()
-            },
-          })
-      }
+      if (splash) lenis?.stop()
 
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
@@ -166,6 +152,7 @@ export default function App() {
       offs.forEach((f) => f())
       ctx.revert()
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('navcheck', onScroll)
       cancelAnimationFrame(raf)
       lenis?.destroy()
       scroll.lenis = null
@@ -188,11 +175,15 @@ export default function App() {
     <div ref={root}>
       <a className="skip" href="#main">Skip to content</a>
       <div className="progress" aria-hidden="true" />
-      {showLoader && (
-        <div className="loader" aria-hidden="true">
-          <span className="loader__name">{profile.name} — {profile.titles.join(' · ')}</span>
-          <span className="loader__n">0</span>
-        </div>
+      {splash && (
+        <Splash
+          onBurst={() => { scroll.entered = true }}
+          onDone={() => {
+            scroll.entered = true
+            setSplash(false)
+            scroll.lenis?.start()
+          }}
+        />
       )}
       <Guard fallback={<div className="scene" />}>
         <Suspense fallback={<div className="scene" />}><Scene lite={lite} /></Suspense>
@@ -388,21 +379,8 @@ export default function App() {
         </section>
 
         {/* 9 ── Approach ─────────────────────────────────── */}
-        <section id="approach" className="block">
-          <div className="block__head split">
-            <h2 className="big" data-split><span className="white">How I</span><br /><span className="chrome">solve it.</span></h2>
-            <p className="muted" data-reveal>I don’t treat automation as connecting one app to another. I treat it as an engineering problem.</p>
-          </div>
-          <div className="steps">
-            <ol className="steps__list">
-              {approach.map((st, i) => (
-                <li className="steps__item" key={st} data-reveal>
-                  <span className="steps__dot">{pad(i + 1)}</span>
-                  <p>{st}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section id="approach">
+          <Solve lite={lite} />
         </section>
 
         {/* 10 ── Why hire me ─────────────────────────────── */}

@@ -214,16 +214,16 @@ export const expertise = [
 ]
 
 export const approach = [
-  'Understand the business problem',
-  'Identify repetitive, inefficient processes',
-  'Analyse the existing systems',
-  'Design the automation architecture',
-  'Select the right AI model & technology',
-  'Build the workflows & integrations',
-  'Add AI reasoning & tool-calling',
-  'Add error handling, retries & approvals',
-  'Test the complete system',
-  'Deploy, monitor & optimise',
+  { icon: 'target', title: 'Understand the business problem', text: 'I ask what hurts, who it hurts and what a good result looks like.' },
+  { icon: 'cycle', title: 'Identify repetitive, inefficient processes', text: 'I follow the work step by step and mark every copy, chase and wait.' },
+  { icon: 'grid', title: 'Analyse the existing systems', text: 'CRM, sheets, inbox and documents: what each one holds and how it can connect.' },
+  { icon: 'flow', title: 'Design the automation architecture', text: 'A clear map of triggers, data, decisions and people before any building starts.' },
+  { icon: 'spark', title: 'Select the right AI model & technology', text: 'The simplest tool that does the job well, not the most fashionable one.' },
+  { icon: 'plug', title: 'Build the workflows & integrations', text: 'Working pieces early, joined together through APIs and webhooks.' },
+  { icon: 'brain', title: 'Add AI reasoning & tool-calling', text: 'Agents that read, decide and act where fixed rules are not enough.' },
+  { icon: 'shield', title: 'Add error handling, retries & approvals', text: 'When something fails it retries, falls back or asks a person.' },
+  { icon: 'layers', title: 'Test the complete system', text: 'Real cases and awkward ones, checked with the people who will use it.' },
+  { icon: 'rocket', title: 'Deploy, monitor & optimise', text: 'It goes live, I watch it run and I keep improving it.' },
 ]
 
 export const whyHire = [
