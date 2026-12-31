@@ -83,32 +83,56 @@ export const experience = [
   },
 ]
 
-// Architecture diagrams: nodes on a 1000×420 canvas, edges between node ids.
+// Architecture diagrams. `run` is the job that plays through the diagram: which step it reaches and
+// the line shown under it. The positions live in components/Flow.jsx.
 const flows = {
   agent: {
+    id: 'agent',
     title: 'Agentic AI — tool-calling loop',
     nodes: [
-      { id: 'trig', x: 40, y: 170, label: 'Trigger', sub: 'Webhook · form · event' },
-      { id: 'llm', x: 290, y: 170, label: 'AI agent', sub: 'Claude · OpenAI' },
-      { id: 'tools', x: 540, y: 50, label: 'Tools', sub: 'APIs · DB · CRM' },
-      { id: 'err', x: 540, y: 290, label: 'Fallback & retry', sub: 'Error handling' },
-      { id: 'out', x: 540, y: 170, label: 'Structured output', sub: 'JSON schema' },
-      { id: 'human', x: 790, y: 170, label: 'Human approval', sub: 'Checkpoint' },
-      { id: 'act', x: 790, y: 50, label: 'Action', sub: 'CRM · email · ATS' },
+      { id: 'trig', label: 'Trigger', sub: 'Webhook · form · event' },
+      { id: 'llm', label: 'AI agent', sub: 'Claude · OpenAI' },
+      { id: 'tools', label: 'Tools', sub: 'APIs · DB · CRM' },
+      { id: 'err', label: 'Fallback & retry', sub: 'Error handling' },
+      { id: 'out', label: 'Structured output', sub: 'JSON schema' },
+      { id: 'human', label: 'Human approval', sub: 'Checkpoint' },
+      { id: 'act', label: 'Action', sub: 'CRM · email · ATS' },
     ],
-    edges: [['trig', 'llm'], ['llm', 'tools'], ['tools', 'llm'], ['llm', 'out'], ['out', 'human'], ['human', 'act'], ['tools', 'err'], ['err', 'llm']],
+    paper: { title: 'New email', rows: [0, 0, 0], done: 'Replied' },
+    run: [
+      { to: 'trig', say: 'A new email comes in.' },
+      { to: 'llm', say: 'The agent reads it and makes a plan.' },
+      { to: 'tools', say: 'It asks the CRM for details. No answer.', bad: true },
+      { to: 'err', say: 'The failure is caught, not ignored.' },
+      { to: 'llm', say: 'The agent tries again.' },
+      { to: 'tools', say: 'This time the CRM answers.' },
+      { to: 'llm', say: 'Now the agent has what it needs.' },
+      { to: 'out', say: 'The result becomes clean, checked data.' },
+      { to: 'human', say: 'You look at it and approve.', wait: true },
+      { to: 'act', say: 'Done. Reply sent and CRM updated.' },
+    ],
   },
   workflow: {
+    id: 'workflow',
     title: 'Business workflow — event to document',
     nodes: [
-      { id: 'ev', x: 40, y: 70, label: 'Business event', sub: 'HubSpot · Monday.com' },
-      { id: 'hook', x: 290, y: 70, label: 'Webhook trigger', sub: 'Make · Zapier · n8n' },
-      { id: 'route', x: 540, y: 70, label: 'Transform & route', sub: 'Conditional logic' },
-      { id: 'doc', x: 790, y: 70, label: 'Generate document', sub: 'Contract · invoice' },
-      { id: 'sync', x: 790, y: 270, label: 'Sync & notify', sub: 'Airtable · Notion' },
-      { id: 'mon', x: 540, y: 270, label: 'Retry & monitor', sub: 'Alerts · logs' },
+      { id: 'ev', label: 'Business event', sub: 'HubSpot · Monday.com' },
+      { id: 'hook', label: 'Webhook trigger', sub: 'Make · Zapier · n8n' },
+      { id: 'route', label: 'Transform & route', sub: 'Conditional logic' },
+      { id: 'mon', label: 'Retry & monitor', sub: 'Alerts · logs' },
+      { id: 'doc', label: 'Generate document', sub: 'Contract · invoice' },
+      { id: 'sync', label: 'Sync & notify', sub: 'Airtable · Notion' },
     ],
-    edges: [['ev', 'hook'], ['hook', 'route'], ['route', 'doc'], ['doc', 'sync'], ['route', 'mon'], ['mon', 'route']],
+    paper: { title: 'Contract', rows: [1, 2, 5], done: 'Sent' },
+    run: [
+      { to: 'ev', say: 'A deal is marked as won.' },
+      { to: 'hook', say: 'The workflow starts by itself.' },
+      { to: 'route', say: 'One service is busy, so this try fails.', bad: true },
+      { to: 'mon', say: 'The problem is logged and a retry is set.' },
+      { to: 'route', say: 'The second try goes through.' },
+      { to: 'doc', say: 'The contract is written.' },
+      { to: 'sync', say: 'Done. Records updated and the team told.' },
+    ],
   },
 }
 export const architectures = [flows.agent, flows.workflow]

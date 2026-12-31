@@ -215,18 +215,6 @@ html.modal-open { overflow: hidden; }
 .case__note { font-size: .85rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 
 /* architecture diagrams */
-.flow-fig { margin: 0; display: grid; gap: 1rem; }
-.flow-fig svg { width: 100%; height: auto; overflow: visible; }
-.flow-edge { fill: none; stroke: rgba(212,255,26,.6); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s ease-out; }
-.flow-fig.is-in .flow-edge { stroke-dashoffset: 0; }
-.flow-packet { fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
-.flow-node { opacity: 0; transition: opacity .6s ease-out; }
-.flow-fig.is-in .flow-node { opacity: 1; }
-.flow-node rect { fill: #121214; stroke: rgba(255,255,255,.16); stroke-width: 1; }
-.flow-node:hover rect { stroke: var(--accent); }
-.flow-label { fill: #f2f2f0; font: 700 15px var(--display); }
-.flow-sub { fill: #8d8d93; font: 500 11.5px var(--body); }
-.flow-fig.is-compact .flow-label { font-size: 16px; }
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .tabs button { padding: .7rem 1.3rem; border-radius: 99px; border: 1px solid var(--line); font-size: .85rem; color: #c9c9cd; transition: all .25s; }
 .tabs button:hover { color: var(--fg); border-color: rgba(255,255,255,.3); }
@@ -308,8 +296,6 @@ html.modal-open { overflow: hidden; }
   .case__inner { max-height: 100vh; }
 }
 @media (max-width: 700px) {
-  .arch, .case__flow { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .arch .flow-fig svg, .case__flow .flow-fig svg { min-width: 680px; }
 }
 
 .proj__caps { display: flex; flex-wrap: wrap; gap: .5rem; margin: auto 0 .6rem; max-width: 40rem; }
@@ -770,3 +756,73 @@ main::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 .case__inner, .case__intro { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 767px) { .case__top { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; } .case__top .case__title { overflow-wrap: anywhere; } .case__poster { justify-self: start; } }
 .wcard__art { position: relative; } .wcard__art .wa { position: absolute; inset: 0; }
+
+/* ═══ Architecture diagrams: one job running through the steps ══ */
+.flow-fig { margin: 0; display: grid; gap: clamp(1.1rem, 2.4vw, 2rem); --bad: #ff6b4a; }
+.flow-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fe { fill: none; stroke-linecap: round; }
+.fe--base { stroke: rgba(255,255,255,.2); stroke-width: 2; stroke-dasharray: 1 7; }
+.fe--lit { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 1 1; }
+.fe--trail { stroke: var(--accent); stroke-width: 7; opacity: .55; }
+.fe-dot circle { fill: var(--accent); }
+.fe-dot circle:first-child { opacity: .22; }
+.is-badrun .fe--trail { stroke: var(--bad); } .is-badrun .fe-dot circle { fill: var(--bad); }
+.fn { cursor: pointer; outline: none; }
+.fn__card { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.2,1.5,.4,1); }
+.fn__bg { fill: #17181a; stroke: rgba(255,255,255,.17); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.fn__label { fill: #f2f2f0; font: 700 17px var(--display); letter-spacing: -.01em; transition: fill .3s; }
+.fn__sub { fill: #a3a3a9; font: 500 13px var(--body); transition: fill .3s; }
+.is-tall .fn__label { font-size: 14.5px; letter-spacing: -.03em; } .is-tall .fn__sub { font-size: 12.5px; letter-spacing: -.01em; }
+.fn__icon { fill: none; stroke: #f2f2f0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.fn__icon * { transform-box: fill-box; transform-origin: 50% 50%; }
+.fn__ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.fn__mark { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; transform: scale(.3); transition: transform .4s cubic-bezier(.2,1.6,.4,1), opacity .2s; }
+.fn__mark circle { fill: var(--accent); } .fn__mark path { fill: none; stroke: #0b0b0c; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fn:hover .fn__bg { stroke: rgba(255,255,255,.5); }
+.fn:focus-visible .fn__bg { stroke: #fff; stroke-width: 3; }
+.fn.is-done .fn__bg { stroke: rgba(212,255,26,.6); }
+.fn.is-done .fn__mark, .fn.is-now .fn__mark { opacity: 1; transform: none; }
+.fn.is-now .fn__card { transform: scale(1.06); }
+.fn.is-now .fn__bg { fill: var(--accent); stroke: var(--accent); }
+.fn.is-now .fn__label, .fn.is-now .fn__sub { fill: #0b0b0c; } .fn.is-now .fn__icon { stroke: #0b0b0c; }
+.fn.is-now .fn__mark circle { fill: #0b0b0c; } .fn.is-now .fn__mark path { stroke: var(--accent); }
+.fn.is-now .fn__ring { animation: fn-ring .9s cubic-bezier(.1,.7,.3,1) both; }
+.fn.is-wait.is-now .fn__bg { fill: #f3f3f0; stroke: #f3f3f0; } .fn.is-wait.is-now .fn__ring { stroke: #f3f3f0; }
+.fn.is-wait.is-now .fn__mark { transition-delay: .75s; }
+.fn.is-bad .fn__bg { stroke: var(--bad); } .fn.is-bad .fn__mark circle { fill: var(--bad); }
+.fn.is-bad.is-now .fn__bg { fill: var(--bad); } .fn.is-bad.is-now .fn__ring { stroke: var(--bad); }
+.fn.is-bad.is-now .fn__mark circle { fill: #0b0b0c; } .fn.is-bad.is-now .fn__mark path { stroke: var(--bad); }
+.fn.is-bad.is-now .fn__shake { animation: fn-shake .5s .12s both; }
+@keyframes fn-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.22, 1.42); opacity: 0; } }
+@keyframes fn-shake { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-6px); } 35%, 75% { transform: translateX(6px); } }
+.is-now .fi-spin { animation: fi-spin 1.1s linear infinite; }
+.is-now .fi-back { animation: fi-spin 1s cubic-bezier(.5,0,.2,1) infinite reverse; }
+.is-now .fi-drop { animation: fi-drop .6s cubic-bezier(.2,1.5,.4,1) both; }
+.is-now .fi-beat { animation: fi-beat .45s ease-in-out infinite alternate; }
+.is-now .fi-fly { animation: fi-fly 1s .1s cubic-bezier(.5,0,.2,1) both; }
+.is-now .fi-draw { stroke-dasharray: 1 1; animation: fi-draw .5s calc(.1s + var(--k, 0) * .22s) ease-out both; }
+@keyframes fi-spin { to { transform: rotate(360deg); } }
+@keyframes fi-drop { from { transform: translateY(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fi-beat { from { transform: scale(.8); } to { transform: scale(1.12); } }
+@keyframes fi-fly { 0% { transform: none; opacity: 1; } 45% { transform: translate(22px,-16px); opacity: 0; } 46% { transform: translate(-18px,14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes fi-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.fp__sheet { fill: #f3f3f0; } .fp__title { fill: #0b0b0c; font: 700 15px var(--display); }
+.fp__line { fill: rgba(11,11,12,.14); } .fp__ink { fill: #0b0b0c; transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.fp__ink.is-in { transform: none; }
+.fp { transition: opacity .4s; opacity: .35; } .fp.is-live { opacity: 1; }
+.fp__badge { transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0) rotate(-14deg); transition: transform .5s .25s cubic-bezier(.2,1.6,.4,1); }
+.is-finished .fp__badge { transform: rotate(-6deg); }
+.fp__badge rect { fill: var(--accent); stroke: #0b0b0c; stroke-width: 2; } .fp__badge text { fill: #0b0b0c; font: 800 15px var(--display); }
+.is-finished .fn__card { animation: fn-cheer .6s calc(var(--n) * .07s) cubic-bezier(.3,1.4,.5,1); }
+@keyframes fn-cheer { 40% { translate: 0 -9px; } }
+.flow-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .9rem 1.4rem; }
+.flow-say p { font: 700 clamp(1.15rem, 2.1vw, 1.75rem)/1.2 var(--display); letter-spacing: -.02em; min-height: 1.2em; }
+.flow-say p span { display: block; animation: flow-say .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes flow-say { from { opacity: 0; transform: translateY(12px); } }
+.flow-say button { min-height: 44px; min-width: 88px; padding: 0 1.1rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.26); font-size: .9rem; font-weight: 600; }
+.flow-say button:hover { background: #f3f3f0; color: #0b0b0c; }
+.flow-pips { grid-column: 1 / -1; display: flex; gap: 5px; }
+.flow-pips i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.14); transition: background .3s; }
+.flow-pips .is-in { background: var(--accent); } .flow-pips .is-bad { background: var(--bad); }
+@media (max-width: 767px) { .arch { padding: 1.1rem; } .flow-say p { min-height: 2.4em; } }
+@media (prefers-reduced-motion: reduce) { .flow-fig *, .flow-say p span { animation: none !important; transition: none !important; } }
