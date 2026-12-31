@@ -87,7 +87,9 @@ function neighbours(geo) {
   const total = idx ? idx.length : p.length / 3
   const ids = new Map()
   const id = new Int32Array(p.length / 3)
-  for (let i = 0; i < id.length; i++) {
+  // a shape that moves every frame shares its corners by number instead of by place
+  if (geo.userData.live) for (let i = 0; i < id.length; i++) { id[i] = i; ids.set(i, i) }
+  else for (let i = 0; i < id.length; i++) {
     const key = `${Math.round(p[i * 3] * 5000)},${Math.round(p[i * 3 + 1] * 5000)},${Math.round(p[i * 3 + 2] * 5000)}`
     if (!ids.has(key)) ids.set(key, ids.size)
     id[i] = ids.get(key)
@@ -379,7 +381,7 @@ export class SoftRenderer {
       const c = at(t * 3 + 2)
       areas[t] = B.q[a] && B.q[b] && B.q[c] ? (B.x[c] - B.x[a]) * (B.y[b] - B.y[a]) - (B.x[b] - B.x[a]) * (B.y[c] - B.y[a]) : 0
     }
-    const next = m.transparent || m.wireframe || geo.userData.live ? null : neighbours(geo)
+    const next = m.transparent || m.wireframe ? null : neighbours(geo)
     const parts = groups || [{ start: 0, count: Infinity }]
     for (const part of parts) {
       const from = max(part.start, range.start)
@@ -465,6 +467,11 @@ export class SoftRenderer {
       u0 = U(a) * B.q[a]; ub = U(b) * B.q[b] - u0; uc = U(c) * B.q[c] - u0
       v0 = V(a) * B.q[a]; vb = V(b) * B.q[b] - v0; vc = V(c) * B.q[c] - v0
     }
+    const quick = !rim && !levels && alpha === 1 && m.depthTest !== false && m.depthWrite !== false
+    const qx = bx * qb + cx * qc
+    const rx = bx * rb + cx * rc
+    const gx = bx * gB + cx * gC
+    const lx = bx * bb + cx * bc
     const wrap = levels && (m.map.wrapS === THREE.RepeatWrapping)
     const testZ = m.depthTest !== false
     const writeZ = m.depthWrite !== false
@@ -482,6 +489,21 @@ export class SoftRenderer {
       let wb = b1 + lo * bx
       let wc = c1 + lo * cx
       let i = y * W + lo
+      if (quick) {
+        // plain shaded surface: everything changes by a fixed step along the row
+        let q = qa + wb * qb + wc * qc
+        let r = r0 + wb * rb + wc * rc
+        let g = g0 + wb * gB + wc * gC
+        let l = b0 + wb * bb + wc * bc
+        for (const end = i + hi - lo; i <= end; i++) {
+          if (q > z[i]) {
+            z[i] = q
+            px[i] = 0xff000000 | (l << 16) | (g << 8) | r
+          }
+          q += qx; r += rx; g += gx; l += lx
+        }
+        continue
+      }
       for (let x = lo; x <= hi; x++, i++, wb += bx, wc += cx) {
         let kb = wb
         let kc = wc

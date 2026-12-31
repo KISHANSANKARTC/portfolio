@@ -58,7 +58,8 @@ void main(){
     float base = -.045; float bottom = mix(top, base, uFall);
     float x = q.x + sin(q.y*7. - uT*5.)*.008*(1.-.6*uFall);
     float w = .021 + .006*sin(q.y*11. - uT*8.) + .012*smoothstep(base+.35, top, q.y);
-    float a = (1.-smoothstep(w-.0025,w,abs(x)))*smoothstep(bottom-.012,bottom+.012,q.y)*uStream;
+    float tip = 1.-clamp((q.y-bottom)/.034,0.,1.); w = max(w*sqrt(1.-tip*tip),.0001);
+    float a = (1.-smoothstep(max(w-.0025,0.),w,abs(x)))*step(bottom,q.y)*uStream;
     float z = clamp(x/w,-1.,1.);
     vec3 c = mix(vec3(.42,.53,0.), vec3(.83,1.,.1), sqrt(max(0.,1.-z*z)));
     c += vec3(1.)*smoothstep(.16,.0,abs(z+.38))*.75;
@@ -176,19 +177,32 @@ function Liquid({ state }) {
   )
 }
 
-// The same spiral as a coloured mesh, for browsers without WebGL. `fld` mirrors field() in the shader.
-const RINGS = 44
-const SPOKES = 108
-const STREAM = 40
+// The same spiral as a coloured mesh, for browsers without WebGL. Its columns follow the arms of the
+// spiral, so each arm stays smooth, and every point is lit the way the shader above does it.
+const RINGS = 110
+const COLS = 156 // around the spiral, 52 per arm
+const FALL = 64
+const ACROSS = [-1, -0.9, -0.72, -0.54, -0.46, -0.38, -0.3, -0.22, 0, 0.3, 0.6, 0.82, 0.94, 1]
+const smooth = (v, a, b) => { const k = seg(v, a, b); return k * k * (3 - 2 * k) }
+const SUN = new THREE.Vector3(-0.45, 0.8, 0.5).normalize()
+
 function SoftLiquid({ state }) {
   const g = useMemo(() => {
-    const n = (RINGS + 1) * (SPOKES + 1) + (STREAM + 1) * 4
+    const A = ACROSS.length
+    const base = (RINGS + 1) * COLS
+    const n = base + (FALL + 1) * A
     const geo = new THREE.BufferGeometry()
     const idx = []
-    const quad = (a, w) => idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w)
-    for (let j = 0; j < RINGS; j++) for (let i = 0; i < SPOKES; i++) quad(j * (SPOKES + 1) + i, SPOKES + 1)
-    const base = (RINGS + 1) * (SPOKES + 1)
-    for (let j = 0; j < STREAM; j++) for (let i = 0; i < 3; i++) quad(base + j * 4 + i, 4)
+    for (let j = 0; j < RINGS; j++)
+      for (let i = 0; i < COLS; i++) {
+        const [a, b] = [j * COLS + i, j * COLS + ((i + 1) % COLS)]
+        idx.push(a, b, b + COLS, a, b + COLS, a + COLS) // split the short way: slivers would show as stripes
+      }
+    for (let j = 0; j < FALL; j++)
+      for (let i = 0; i < A - 1; i++) {
+        const a = base + j * A + i
+        idx.push(a, a + 1, a + A, a + 1, a + A + 1, a + A)
+      }
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     geo.setIndex(idx)
@@ -198,8 +212,9 @@ function SoftLiquid({ state }) {
   const v = useMemo(() => Array.from({ length: 5 }, () => new THREE.Vector3()), [])
   useFrame(({ clock, size, camera }) => {
     const s = state.current
+    const { amp } = s
     const T = (s.still ? 4 : clock.elapsedTime) + s.p * 3
-    const d = seg(s.dive, 0, 1) ** 2 * (3 - 2 * seg(s.dive, 0, 1))
+    const d = smooth(s.dive, 0, 1)
     const [ro, f, sd, up, q] = v
     ro.set(0, lerp(2.15, 1.15, d), lerp(3.5, 0.95, d))
     f.set(0, lerp(0.12, -0.75, d), 0).sub(ro).normalize()
@@ -208,51 +223,79 @@ function SoftLiquid({ state }) {
     const cos = Math.cos(d * 0.5)
     const sin = Math.sin(d * 0.5)
     const m = Math.min(size.width, size.height)
-    const zoom = ((1.25 * 2 * m) / size.height) * Math.tan((camera.fov * Math.PI) / 360)
+    const zoom = ((1.25 * 2 * m) / size.height) * Math.tan((camera.fov * Math.PI) / 360) * 100
     const P = g.attributes.position.array
     const C = g.attributes.color.array
     let k = 0
     for (let j = 0; j <= RINGS; j++) {
-      const r = 0.015 + 3.3 * (j / RINGS) ** 1.6
-      const lr = Math.log(r + 0.16)
-      const body = seg(r, 0.02, 0.35) ** 2 * (3 - 2 * seg(r, 0.02, 0.35)) * Math.exp(-r * 0.42)
-      const hole = lerp(1, 0.12, Math.exp(-r * 5) * s.amp)
-      const edge = seg(3.3 - r, 0, 1.8) * (0.25 + 0.75 * s.amp)
-      for (let i = 0; i <= SPOKES; i++, k += 3) {
-        const a = (i / SPOKES) * Math.PI * 2
-        const ph = 3 * a + 6.5 * lr + T * 1.9
+      // even steps along the arms: close together in the eye, wide apart at the rim
+      const lr = lerp(Math.log(0.165), Math.log(3.5), j / RINGS)
+      const r = Math.exp(lr) - 0.16
+      const e1 = smooth(r, 0.02, 0.35)
+      const fade = Math.exp(-r * 0.42)
+      const body = e1 * fade
+      const x1 = seg(r, 0.02, 0.35)
+      const dBody = (6 * x1 * (1 - x1)) / 0.33 * fade - 0.42 * body
+      const well = Math.exp(-r * 1.75)
+      const hole = lerp(1, 0.12, Math.exp(-r * 5) * amp)
+      const edge = (1 - smooth(r, 1.5, 3.3)) * (0.25 + 0.75 * amp)
+      const turn = (-6.5 * lr - T * 1.9) / 3
+      for (let i = 0; i < COLS; i++, k += 3) {
+        const ph = (i / COLS) * Math.PI * 6
+        const a = ph / 3 + turn
+        const ca = Math.cos(a)
+        const sa = Math.sin(a)
         const ridge = 0.5 + 0.5 * Math.sin(ph)
-        const h = s.amp * (-1.35 * Math.exp(-r * 1.75) + 0.17 * ridge * body)
-        q.set(Math.cos(a) * r, h, Math.sin(a) * r).sub(ro)
+        const slope = 0.17 * 0.5 * Math.cos(ph) * body
+        const h = amp * (-1.35 * well + 0.17 * ridge * body)
+        // how the height changes outwards and around, which gives the surface direction
+        const dr = amp * (1.35 * 1.75 * well + 0.17 * ridge * dBody + (slope * 6.5) / (r + 0.16))
+        const da = (amp * slope * 3) / Math.max(r, 0.02)
+        let nx = -(dr * ca - da * sa)
+        let nz = -(dr * sa + da * ca)
+        const nl = 1 / Math.sqrt(nx * nx + 1 + nz * nz)
+        nx *= nl
+        nz *= nl
+        q.set(ca * r, h, sa * r).sub(ro)
         const x = q.dot(sd)
         const y = q.dot(up)
-        P[k] = (x * cos + y * sin) * zoom * 100
-        P[k + 1] = (y * cos - x * sin) * zoom * 100
+        P[k] = (x * cos + y * sin) * zoom
+        P[k + 1] = (y * cos - x * sin) * zoom
         P[k + 2] = -q.dot(f) * 100
-        const t = seg(ridge, 0.42, 0.8) * s.amp
-        const light = (0.62 + 0.42 * Math.cos(ph)) * hole * edge
-        const glint = Math.max(0, Math.cos(ph - 0.9)) ** 14 * 0.5 * s.amp * hole * edge
-        // faded into the page's black at the rim
-        C[k] = Math.min(1, 0.031 * (1 - edge) + lerp(0.045, 0.8, t) * light + glint)
-        C[k + 1] = Math.min(1, 0.031 * (1 - edge) + lerp(0.058, 1, t) * light + glint)
-        C[k + 2] = Math.min(1, 0.031 * (1 - edge) + lerp(0.012, 0.06, t) * light + glint * 0.9)
+        const nd = nx * SUN.x + nl * SUN.y + nz * SUN.z
+        const dif = 0.35 + 0.75 * Math.max(0, nd)
+        q.normalize()
+        const dn = 2 * (q.x * nx + q.y * nl + q.z * nz)
+        const sp = Math.max(0, (q.x - dn * nx) * SUN.x + (q.y - dn * nl) * SUN.y + (q.z - dn * nz) * SUN.z) ** 38 * 0.85 * amp
+        const t = smooth(ridge, 0.42, 0.8) * amp
+        const e = edge * edge
+        const back = 0.031 * (1 - edge) // the page's black shows through at the rim
+        C[k] = Math.min(1, (lerp(0.045, 0.8, t) * dif + sp) * hole * e + back)
+        C[k + 1] = Math.min(1, (lerp(0.058, 1, t) * dif + sp) * hole * e + back)
+        C[k + 2] = Math.min(1, (lerp(0.012, 0.06, t) * dif + sp * 0.88) * hole * e + back)
       }
     }
     // the stream from the top edge, drawn just in front of the camera
-    const top = (0.5 * size.height) / m
+    const top = (0.5 * size.height) / m + 0.01
     const low = lerp(top, -0.045, s.fall)
     const near = 2 * Math.tan((camera.fov * Math.PI) / 360) * (m / size.height) * 3
-    for (let j = 0; j <= STREAM; j++) {
-      const y = lerp(top, low, j / STREAM)
-      const w = (0.021 + 0.006 * Math.sin(y * 11 - T * 8) + 0.012 * seg(y, 0.305, top)) * (s.stream > 0.05 ? s.stream : 0)
+    for (let j = 0; j <= FALL; j++) {
+      const y = lerp(top, low, 1 - (1 - j / FALL) ** 1.6)
+      const full = 0.021 + 0.006 * Math.sin(y * 11 - T * 8) + 0.012 * smooth(y, 0.305, top)
+      const tip = seg(y - low, 0, 0.034)
+      const w = full * Math.sqrt(1 - (1 - tip) ** 2) * (s.stream > 0.02 ? s.stream : 0)
       const x = -Math.sin(y * 7 - T * 5) * 0.008 * (1 - 0.6 * s.fall)
-      ;[[-1, 0.42, 0.53, 0], [-0.4, 1, 1, 0.75], [0.1, 0.83, 1, 0.1], [1, 0.42, 0.53, 0]].forEach(([o, r, gr, b]) => {
+      for (const o of ACROSS) {
+        const c = Math.sqrt(1 - o * o)
+        const shine = (1 - smooth(Math.abs(o + 0.38), 0, 0.16)) * 0.75
         P[k] = (x + o * w) * near
         P[k + 1] = y * near
         P[k + 2] = -3
-        C[k] = r; C[k + 1] = gr; C[k + 2] = b
+        C[k] = Math.min(1, lerp(0.42, 0.83, c) + shine)
+        C[k + 1] = Math.min(1, lerp(0.53, 1, c) + shine)
+        C[k + 2] = Math.min(1, lerp(0, 0.1, c) + shine)
         k += 3
-      })
+      }
     }
   })
   return <mesh geometry={g} frustumCulled={false}><meshBasicMaterial vertexColors toneMapped={false} side={THREE.DoubleSide} /></mesh>
