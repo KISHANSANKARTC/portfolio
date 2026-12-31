@@ -100,15 +100,17 @@ export function CaseStudy({ project, getOrigin, onClose }) {
           </section>
         )}
 
-        <section className="case__grid">
+        <section className={p.stack ? 'case__grid' : undefined}>
           <div>
             <h3>Key capabilities</h3>
             <ul className="tags">{p.capabilities.map((c) => <li key={c}>{c}</li>)}</ul>
           </div>
-          <div>
-            <h3>Technologies</h3>
-            <ul className="tags tags--lime">{p.stack.map((c) => <li key={c}>{c}</li>)}</ul>
-          </div>
+          {p.stack && (
+            <div>
+              <h3>Technologies</h3>
+              <ul className="tags tags--lime">{p.stack.map((c) => <li key={c}>{c}</li>)}</ul>
+            </div>
+          )}
         </section>
 
         {p.demonstrates && (

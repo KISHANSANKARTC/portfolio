@@ -131,12 +131,12 @@ export const projects = [
     responsibilities: [
       'AI recruitment system development — automating sourcing, screening and evaluation; job-requirement-based candidate matching.',
       'AI CV screening and candidate evaluation — automated CV processing, AI-assisted scoring, structured assessments and AI-generated insights.',
-      'Sara, the AI voice recruiter — our in-house calling system + LLM conversational intelligence, dynamic interviews, structured outputs, English & Saudi Arabic requirements.',
-      'Agentic AI and orchestration — Claude and OpenAI in workflows, API tool integrations, multi-step agents, error handling and human-in-the-loop.',
-      'Application and backend — React and Supabase functionality, database structures, REST APIs, webhooks, authentication and backend automation.',
+      'Sara, the AI voice recruiter — natural voice conversations, dynamic interviews, structured outputs, English & Saudi Arabic requirements.',
+      'Agentic AI and orchestration — multi-step agents that use business tools, with error handling and human-in-the-loop.',
+      'Application and backend — product features, data structures, authentication and backend automation.',
     ],
     capabilities: ['AI CV analysis', 'Candidate scoring & ranking', 'AI recruitment insights', 'Interview scheduling', 'Voice AI interviews', 'Recruiter evaluation', 'Pipeline management', 'CRM & ATS integrations', 'AI-assisted shortlisting'],
-    stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'n8n', 'Make.com', 'In-house calling system', 'Claude', 'OpenAI', 'REST APIs', 'Webhooks'],
+    // no `stack` here on purpose: company work, its technologies are not shared
     demonstrates: [
       'Contributing to an AI-powered SaaS product.',
       'AI agents applied in a real business domain.',

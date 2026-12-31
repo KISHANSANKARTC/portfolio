@@ -240,7 +240,7 @@ export default function Work() {
                 <p className="wcard__sub">{p.subtitle}</p>
                 <h3>{p.title}</h3>
                 <p className="wcard__about">{p.short}</p>
-                <ul>{p.stack.slice(0, 4).map((t) => <li key={t}>{t}</li>)}</ul>
+                <ul>{(p.stack || p.capabilities).slice(0, 4).map((t) => <li key={t}>{t}</li>)}</ul>
                 <button type="button" className="wcard__open" tabIndex={on ? 0 : -1} onClick={() => setOpen(i)}>View case study <span aria-hidden="true">→</span></button>
               </div>
               <div className="wcard__art"><WorkArt project={p} /></div>
