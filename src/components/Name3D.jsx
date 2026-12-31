@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { GLYPHS, CAP } from '../glyphs.js'
 import { prefersReducedMotion } from '../scroll.js'
+import Stage3D, { useSoft } from './Stage3D.jsx'
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils
 const SIZE = 3 // world units per em
@@ -149,26 +150,30 @@ function Name({ onReady }) {
   )
 }
 
+const Studio = () => useSoft() ? null : (
+  <Environment resolution={128} frames={1}>
+    <Lightformer form="rect" intensity={3} position={[0, 6, 5]} scale={[14, 2, 1]} />
+    <Lightformer form="rect" intensity={0.8} position={[-8, 0, 4]} scale={[2, 8, 1]} />
+    <Lightformer form="rect" intensity={1.2} position={[8, 1, 5]} scale={[1.5, 8, 1]} />
+  </Environment>
+)
+
 export default function Name3D({ lite, onReady }) {
   const box = useRef(null)
   const [on, setOn] = useState(true)
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting))
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '25% 0px' })
     io.observe(box.current)
     return () => io.disconnect()
   }, [])
   return (
     <div ref={box} className="hero__3d" aria-hidden="true">
-      <Canvas camera={{ position: [0, 0, 13], fov: 32 }} dpr={lite ? [1, 1.5] : [1, 2]} frameloop={on ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
+      <Stage3D camera={{ position: [0, 0, 13], fov: 32 }} dpr={lite ? [1, 1.5] : [1, 2]} active={on} >
         <ambientLight intensity={0.9} />
         <directionalLight position={[4, 7, 9]} intensity={2.2} />
-        <Environment resolution={128} frames={1}>
-          <Lightformer form="rect" intensity={3} position={[0, 6, 5]} scale={[14, 2, 1]} />
-          <Lightformer form="rect" intensity={0.8} position={[-8, 0, 4]} scale={[2, 8, 1]} />
-          <Lightformer form="rect" intensity={1.2} position={[8, 1, 5]} scale={[1.5, 8, 1]} />
-        </Environment>
+        <Studio />
         <Name onReady={onReady} />
-      </Canvas>
+      </Stage3D>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import Stage3D, { useSoft } from './Stage3D.jsx'
 
 const { clamp, lerp } = THREE.MathUtils
 const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1)
@@ -175,6 +176,89 @@ function Liquid({ state }) {
   )
 }
 
+// The same spiral as a coloured mesh, for browsers without WebGL. `fld` mirrors field() in the shader.
+const RINGS = 44
+const SPOKES = 108
+const STREAM = 40
+function SoftLiquid({ state }) {
+  const g = useMemo(() => {
+    const n = (RINGS + 1) * (SPOKES + 1) + (STREAM + 1) * 4
+    const geo = new THREE.BufferGeometry()
+    const idx = []
+    const quad = (a, w) => idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w)
+    for (let j = 0; j < RINGS; j++) for (let i = 0; i < SPOKES; i++) quad(j * (SPOKES + 1) + i, SPOKES + 1)
+    const base = (RINGS + 1) * (SPOKES + 1)
+    for (let j = 0; j < STREAM; j++) for (let i = 0; i < 3; i++) quad(base + j * 4 + i, 4)
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    geo.setIndex(idx)
+    return geo
+  }, [])
+  const v = useMemo(() => Array.from({ length: 5 }, () => new THREE.Vector3()), [])
+  useFrame(({ clock, size, camera }) => {
+    const s = state.current
+    const T = (s.still ? 4 : clock.elapsedTime) + s.p * 3
+    const d = seg(s.dive, 0, 1) ** 2 * (3 - 2 * seg(s.dive, 0, 1))
+    const [ro, f, sd, up, q] = v
+    ro.set(0, lerp(2.15, 1.15, d), lerp(3.5, 0.95, d))
+    f.set(0, lerp(0.12, -0.75, d), 0).sub(ro).normalize()
+    sd.crossVectors(f, q.set(0, 1, 0)).normalize()
+    up.crossVectors(sd, f)
+    const cos = Math.cos(d * 0.5)
+    const sin = Math.sin(d * 0.5)
+    const m = Math.min(size.width, size.height)
+    const zoom = ((1.25 * 2 * m) / size.height) * Math.tan((camera.fov * Math.PI) / 360)
+    const P = g.attributes.position.array
+    const C = g.attributes.color.array
+    let k = 0
+    for (let j = 0; j <= RINGS; j++) {
+      const r = 0.015 + 3.3 * (j / RINGS) ** 1.6
+      const lr = Math.log(r + 0.16)
+      const body = seg(r, 0.02, 0.35) ** 2 * (3 - 2 * seg(r, 0.02, 0.35)) * Math.exp(-r * 0.42)
+      const hole = lerp(1, 0.12, Math.exp(-r * 5) * s.amp)
+      const edge = seg(3.3 - r, 0, 1.8) * (0.25 + 0.75 * s.amp)
+      for (let i = 0; i <= SPOKES; i++, k += 3) {
+        const a = (i / SPOKES) * Math.PI * 2
+        const ph = 3 * a + 6.5 * lr + T * 1.9
+        const ridge = 0.5 + 0.5 * Math.sin(ph)
+        const h = s.amp * (-1.35 * Math.exp(-r * 1.75) + 0.17 * ridge * body)
+        q.set(Math.cos(a) * r, h, Math.sin(a) * r).sub(ro)
+        const x = q.dot(sd)
+        const y = q.dot(up)
+        P[k] = (x * cos + y * sin) * zoom * 100
+        P[k + 1] = (y * cos - x * sin) * zoom * 100
+        P[k + 2] = -q.dot(f) * 100
+        const t = seg(ridge, 0.42, 0.8) * s.amp
+        const light = (0.62 + 0.42 * Math.cos(ph)) * hole * edge
+        const glint = Math.max(0, Math.cos(ph - 0.9)) ** 14 * 0.5 * s.amp * hole * edge
+        // faded into the page's black at the rim
+        C[k] = Math.min(1, 0.031 * (1 - edge) + lerp(0.045, 0.8, t) * light + glint)
+        C[k + 1] = Math.min(1, 0.031 * (1 - edge) + lerp(0.058, 1, t) * light + glint)
+        C[k + 2] = Math.min(1, 0.031 * (1 - edge) + lerp(0.012, 0.06, t) * light + glint * 0.9)
+      }
+    }
+    // the stream from the top edge, drawn just in front of the camera
+    const top = (0.5 * size.height) / m
+    const low = lerp(top, -0.045, s.fall)
+    const near = 2 * Math.tan((camera.fov * Math.PI) / 360) * (m / size.height) * 3
+    for (let j = 0; j <= STREAM; j++) {
+      const y = lerp(top, low, j / STREAM)
+      const w = (0.021 + 0.006 * Math.sin(y * 11 - T * 8) + 0.012 * seg(y, 0.305, top)) * (s.stream > 0.05 ? s.stream : 0)
+      const x = -Math.sin(y * 7 - T * 5) * 0.008 * (1 - 0.6 * s.fall)
+      ;[[-1, 0.42, 0.53, 0], [-0.4, 1, 1, 0.75], [0.1, 0.83, 1, 0.1], [1, 0.42, 0.53, 0]].forEach(([o, r, gr, b]) => {
+        P[k] = (x + o * w) * near
+        P[k + 1] = y * near
+        P[k + 2] = -3
+        C[k] = r; C[k + 1] = gr; C[k + 2] = b
+        k += 3
+      })
+    }
+  })
+  return <mesh geometry={g} frustumCulled={false}><meshBasicMaterial vertexColors toneMapped={false} side={THREE.DoubleSide} /></mesh>
+}
+const Pour = ({ state }) => (useSoft() ? <SoftLiquid state={state} /> : <Liquid state={state} />)
+const PLAIN = { premultipliedAlpha: false }
+
 export default function Vortex3D({ state, active, lite }) {
   const [font, setFont] = useState(false)
   useEffect(() => {
@@ -184,9 +268,9 @@ export default function Vortex3D({ state, active, lite }) {
     return () => { on = false }
   }, [])
   return (
-    <Canvas camera={{ fov: 34, near: 1, far: 20000, position: [0, 0, 0] }} dpr={lite ? 1 : [1, 1.35]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true, premultipliedAlpha: false }}>
-      <Liquid state={state} />
+    <Stage3D active={active} camera={{ fov: 34, near: 1, far: 20000, position: [0, 0, 0] }} dpr={lite ? 0.8 : 1} gl={PLAIN}>
+      <Pour state={state} />
       {font && <Tags state={state} />}
-    </Canvas>
+    </Stage3D>
   )
 }

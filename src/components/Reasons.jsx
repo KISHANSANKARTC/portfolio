@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { whyHire } from '../content.js'
 import { prefersReducedMotion } from '../scroll.js'
 import { lazy3d } from '../lazy3d.js'
-import Guard, { hasWebGL } from './Guard.jsx'
+import Guard from './Guard.jsx'
 
 const Crack3D = lazy3d(() => import('./Crack3D.jsx'))
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -148,7 +148,7 @@ export default function Reasons({ lite, onContact }) {
         <ol className="reasons">
           {whyHire.map((r, i) => (
             <li className="reason" key={r.title}>
-              <span className="reason__spot" aria-hidden="true">{hasWebGL() ? null : i + 1}</span>
+              <span className="reason__spot" aria-hidden="true" />
               <div>
                 <h4>{r.title}</h4>
                 <p>{r.text}</p>

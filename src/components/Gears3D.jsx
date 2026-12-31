@@ -1,9 +1,10 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { HUB, PARTS, meshed, outline, pitch } from './gear.js'
 import { prefersReducedMotion } from '../scroll.js'
+import Stage3D from './Stage3D.jsx'
 
 const { damp, lerp } = THREE.MathUtils
 const OFF = new THREE.Color('#54565c')
@@ -104,8 +105,8 @@ function Machine({ on }) {
 
 export default function Gears3D({ on, active, lite }) {
   return (
-    <Canvas camera={{ fov: 36, position: [0, 0, 11.2] }} dpr={lite ? [1, 1.5] : [1, 1.75]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
+    <Stage3D active={active} camera={{ fov: 36, position: [0, 0, 11.2] }} dpr={lite ? [1, 1.5] : [1, 1.75]}>
       <Machine on={on} />
-    </Canvas>
+    </Stage3D>
   )
 }

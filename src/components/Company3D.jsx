@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { prefersReducedMotion } from '../scroll.js'
+import Stage3D from './Stage3D.jsx'
 
 const { smoothstep, damp, lerp } = THREE.MathUtils
 const GREY = new THREE.Color('#6f7178')
@@ -206,8 +207,8 @@ function World({ progress }) {
 
 export default function Company3D({ progress, active, lite }) {
   return (
-    <Canvas camera={{ fov: 40, position: [0, 6.4, 8.3] }} dpr={lite ? 1 : [1, 1.75]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
+    <Stage3D active={active} camera={{ fov: 40, position: [0, 6.4, 8.3] }} dpr={lite ? 1 : [1, 1.75]}>
       <World progress={progress} />
-    </Canvas>
+    </Stage3D>
   )
 }

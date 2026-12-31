@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import Stage3D, { useSoft } from './Stage3D.jsx'
 
 const { lerp, smoothstep, clamp } = THREE.MathUtils
 const R = 1.5
@@ -15,8 +16,8 @@ const rand = (seed) => { const x = Math.sin(seed * 127.1) * 43758.5453; return x
 const zig = (a) => Math.sin(a * 5 + 0.6) * 0.12 + Math.sin(a * 13 + 1) * 0.05 + Math.sin(a * 29 + 2) * 0.02
 
 // One half of a rounded black box: thick walls and a broken rim between inside and outside.
-function halfBox(sign) {
-  const seg = 240
+function halfBox(sign, soft) {
+  const seg = soft ? 96 : 240
   const make = (rows, point) => {
     const pos = []
     const idx = []
@@ -41,7 +42,7 @@ function halfBox(sign) {
     const n = h / (Math.abs(d[0]) ** 14 + Math.abs(d[1]) ** 14 + Math.abs(d[2]) ** 14) ** (1 / 14)
     return [d[0] * n, sign * d[1] * n + zig(a) * v ** 6, d[2] * n]
   }
-  const outer = make(90, (v, a) => at(OUT, v, a)).toNonIndexed()
+  const outer = make(soft ? 24 : 90, (v, a) => at(OUT, v, a)).toNonIndexed()
   // the "?" is projected straight onto each face
   const p = outer.attributes.position
   const uv = new Float32Array(p.count * 2)
@@ -56,7 +57,7 @@ function halfBox(sign) {
     }
   }
   outer.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-  return { outer, inner: make(40, (v, a) => at(INNER, v, a)), rim: make(1, (v, a) => at(lerp(INNER, OUT, v), 1, a)) }
+  return { outer, inner: make(soft ? 10 : 40, (v, a) => at(INNER, v, a)), rim: make(1, (v, a) => at(lerp(INNER, OUT, v), 1, a)) }
 }
 
 function questionTexture() {
@@ -112,12 +113,13 @@ function shadowTexture() {
 }
 
 function Shot({ film }) {
+  const soft = useSoft()
   const halves = [useRef(), useRef()]
   const cubes = useRef([])
   const shards = useRef()
   const drops = useRef()
   const shadow = useRef()
-  const geo = useMemo(() => [halfBox(1), halfBox(-1)], [])
+  const geo = useMemo(() => [halfBox(1, soft), halfBox(-1, soft)], [soft])
   const maps = useMemo(() => SLOTS.map((_, i) => numberTexture(i + 1)), [])
   const mats = useMemo(() => ({
     out: new THREE.MeshStandardMaterial({ map: questionTexture(), roughness: 0.42, metalness: 0.15, side: THREE.DoubleSide }),
@@ -267,21 +269,9 @@ function Shot({ film }) {
 }
 
 export default function Crack3D({ film, active, lite }) {
-  // if the browser drops the graphics context (many 3D scenes, low memory), start this one again
-  const [run, setRun] = useState(0)
-  const live = useRef(true)
-  useEffect(() => {
-    live.current = true
-    return () => { live.current = false }
-  }, [])
-  const watch = useCallback(({ gl }) => {
-    gl.domElement.addEventListener('webglcontextlost', () => {
-      setTimeout(() => { if (live.current && gl.domElement.isConnected) setRun((n) => (n < 4 ? n + 1 : n)) }, 400)
-    }, { once: true })
-  }, [])
   return (
-    <Canvas key={run} onCreated={watch} camera={{ fov: 30, position: [0, 0, 12] }} dpr={lite ? [1, 1.5] : [1, 1.75]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true, antialias: true }}>
+    <Stage3D active={active} camera={{ fov: 30, position: [0, 0, 12] }} dpr={lite ? [1, 1.5] : [1, 1.75]}>
       <Shot film={film} />
-    </Canvas>
+    </Stage3D>
   )
 }

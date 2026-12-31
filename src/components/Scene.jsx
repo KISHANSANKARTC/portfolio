@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { scroll, prefersReducedMotion } from '../scroll.js'
+import Stage3D from './Stage3D.jsx'
 
 // Background: a slow terrain of data points. One draw call, animated in the shader.
 const vert = `
@@ -62,10 +63,10 @@ function Terrain({ lite }) {
 export default function Scene({ lite }) {
   return (
     <div className="scene" aria-hidden="true">
-      <Canvas camera={{ position: [0, 0.4, 8], fov: 50 }} dpr={lite ? 1 : [1, 1.5]} gl={{ antialias: false }}>
+      <Stage3D optional camera={{ position: [0, 0.4, 8], fov: 50 }} dpr={lite ? 1 : [1, 1.5]} antialias={false}>
         <color attach="background" args={['#080808']} />
         <Terrain lite={lite} />
-      </Canvas>
+      </Stage3D>
     </div>
   )
 }
