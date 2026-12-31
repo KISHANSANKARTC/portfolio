@@ -600,6 +600,7 @@ main::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 .solve__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #080808; }
 .solve__3d { position: absolute; inset: 0; }
 .solve__3d > div { position: absolute !important; inset: 0; }
+.solve__labels { position: absolute; inset: 0; width: 100%; height: 100%; }
 .solve__flat { position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 56%, #d4ff1a 0 2px, transparent 2px 34px); opacity: .28; }
 .solve__head { position: absolute; left: var(--pad); right: var(--pad); top: clamp(90px, 14vh, 150px); display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; pointer-events: none; }
 .solve__head p { max-width: 22rem; color: #c9c9cd; }

@@ -45,7 +45,8 @@ void main(){
       float dif = .35 + .75*max(dot(n,l),0.);
       float sp = pow(max(dot(reflect(rd,n), l),0.), 38.);
       vec3 lime = vec3(.80,1.,.06), deep = vec3(.045,.058,.012);
-      vec3 c = mix(deep, lime, smoothstep(.42,.80,k)*uAmp);
+      float soft = .085/(1.+1.6*r); // the nearer the arm, the tighter its edge
+      vec3 c = mix(deep, lime, smoothstep(.6-soft,.6+soft,k)*uAmp);
       c = c*dif + vec3(1.,1.,.88)*sp*.85*uAmp;
       c *= mix(1., .12, exp(-r*5.)*uAmp);
       float edge = smoothstep(3.3, 1.5, r)*(.25+.75*uAmp);
@@ -68,94 +69,105 @@ void main(){
   gl_FragColor = vec4(col.rgb, clamp(col.a,0.,1.));
 }`
 
-// [text, angle°, inner radius, outer radius, how much nearer the outer end is, width]
-const BARS = [
-  ['COPY AND PASTE', 17.7, 113, 226, -400, 42],
-  ['MISSED EMAILS', 4, 239, 370, -350, 36],
-  ['MANUAL REPORTS', -170.4, 198, 351, -380, 40],
-  ['SLOW APPROVALS', -27, 171, 346, -360, 40],
-  ['', 154, 199, 370, -250, 9],
-  ['', -10, 60, 120, -250, 8],
-  ['', 75, 70, 150, -250, 7],
+// The problems, as paper labels that fly out of the spiral. They are drawn as shapes and lettering at
+// the full resolution of the screen, so they stay sharp however the spiral behind them is drawn.
+// [text, x, y, tilt°, distance] from the middle of the screen: wide screens, then phones
+const LABELS = [
+  ['COPY AND PASTE', [385, -215, -14, 0], [-62, -205, -9, 0]],
+  ['MISSED EMAILS', [470, -10, -3, -50], [72, -122, 7, -40]],
+  ['SLOW APPROVALS', [375, 205, 15, 40], [-62, -36, -6, 40]],
+  ['LOST LEADS', [-350, -205, 14, 60], [80, 48, 6, 50]],
+  ['MANUAL REPORTS', [-450, 15, -5, -30], [-62, 130, -8, -20]],
+  ['DOUBLE ENTRY', [-355, 225, -15, 20], [66, 214, 9, 20]],
 ]
+const HOME = 850 // the distance at which a label has its natural size
+const FACE = "800 40px 'Bricolage Grotesque', sans-serif"
 
-function barTexture(text, w, len) {
-  const c = document.createElement('canvas')
-  c.width = 1536
-  c.height = Math.max(24, Math.round((1536 * w) / len))
-  const x = c.getContext('2d')
-  const g = x.createLinearGradient(0, 0, c.width, 0)
-  ;[[0, 0], [0.03, 0.97], [0.97, 0.97], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(243,243,240,${a})`))
-  x.fillStyle = g
-  x.fillRect(0, 0, c.width, c.height)
-  if (text) {
-    x.font = `800 ${Math.round(c.height * 0.72)}px 'Bricolage Grotesque', sans-serif`
-    x.fillStyle = '#0b0b0c'
-    x.textAlign = 'center'
-    x.textBaseline = 'middle'
-    const tw = x.measureText(text).width
-    x.save()
-    x.translate(c.width / 2, c.height * 0.54)
-    x.scale(Math.min(1, (c.width * 0.9) / tw), 1)
-    x.fillText(text, 0, 0)
-    x.restore()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
-}
-
-function Tags({ state }) {
-  const refs = useRef([])
-  const bars = useMemo(() => BARS.map(([text, a, rf, rn, dn, w]) => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3))
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 1, 1, 0]), 2))
-    g.setIndex([0, 1, 2, 1, 3, 2])
-    return { a: (a * Math.PI) / 180, rf, rn, dn, w, g, map: barTexture(text, w, Math.hypot(rn - rf, dn)) }
-  }), [])
-  useEffect(() => () => bars.forEach((b) => { b.g.dispose(); b.map.dispose() }), [bars])
-  const v = useMemo(() => Array.from({ length: 6 }, () => new THREE.Vector3()), [])
-
-  useFrame(({ size, camera }) => {
-    const fov = size.width < size.height * 0.9 ? 50 : 34
-    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix() }
-    const k = state.current.tags // 0..1 across their flight
-    const on = k > 0 && k < 1
-    const op = eout(seg(k, 0, 0.14)) * (1 - seg(k, 0.72, 1))
-    const Z = k < 0.32 ? lerp(2600, 1150, eout(k / 0.32)) : k < 0.66 ? lerp(1150, 700, seg(k, 0.32, 0.66)) : lerp(700, 380, seg(k, 0.66, 1))
-    const spin = (k - 0.3) * 0.36
-    const sq = size.width < size.height * 0.9 ? 0.62 : 1
-    const [A, B, D, N, V, Q] = v
-    bars.forEach((b, i) => {
-      const m = refs.current[i]
-      if (!m) return
-      m.visible = on
-      if (!on) return
-      m.material.opacity = op
-      const an = b.a + spin
-      A.set(Math.cos(an) * sq * b.rf, Math.sin(an) * b.rf, -Z)
-      B.set(Math.cos(an) * sq * b.rn, Math.sin(an) * b.rn, -(Z + b.dn))
-      D.subVectors(B, A).normalize()
-      N.addVectors(A, B).multiplyScalar(-0.5).normalize()
-      V.crossVectors(D, N).normalize().multiplyScalar(b.w / 2)
-      const p = b.g.attributes.position
-      ;[[A, 1], [A, -1], [B, 1], [B, -1]].forEach(([e, s], j) => { Q.copy(e).addScaledVector(V, s); p.setXYZ(j, Q.x, Q.y, Q.z) })
-      p.needsUpdate = true
-      // always readable: left to right, right way up
-      const flipU = B.x / -B.z < A.x / -A.z
-      const flipV = V.y < 0
-      b.map.wrapS = b.map.wrapT = THREE.RepeatWrapping
-      b.map.repeat.set(flipU ? -1 : 1, flipV ? -1 : 1)
-      b.map.offset.set(flipU ? 1 : 0, flipV ? 1 : 0)
+function Labels({ state, active }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!active) return
+    const c = ref.current
+    const x = c.getContext('2d')
+    x.font = FACE
+    // every letter with its place on the line, so the lettering can follow the perspective
+    const labels = LABELS.map(([text, wide, tall]) => {
+      const letters = [...text].map((ch, i) => ({ ch, at: x.measureText(text.slice(0, i + 1)).width - x.measureText(ch).width / 2 }))
+      return { wide, tall, letters, w: x.measureText(text).width }
     })
-  })
-  return bars.map((b, i) => (
-    <mesh key={i} ref={(el) => (refs.current[i] = el)} geometry={b.g} frustumCulled={false} renderOrder={2}>
-      <meshBasicMaterial map={b.map} transparent side={THREE.DoubleSide} depthTest={false} depthWrite={false} toneMapped={false} />
-    </mesh>
-  ))
+    let raf
+    let blank = true
+    const draw = () => {
+      raf = requestAnimationFrame(draw)
+      const k = state.current.tags // 0..1 across their flight
+      if (k <= 0 || k >= 1) {
+        if (!blank) x.clearRect(0, 0, c.width, c.height)
+        blank = true
+        return
+      }
+      blank = false
+      const W = c.clientWidth
+      const H = c.clientHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const [pw, ph] = [Math.round(W * dpr), Math.round(H * dpr)]
+      if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph }
+      x.setTransform(1, 0, 0, 1, 0, 0)
+      x.clearRect(0, 0, pw, ph)
+      const phone = W < H * 0.9
+      const unit = (phone ? Math.min(W / 390, H / 640) : Math.min(W / 1440, H / 800)) * dpr
+      const Z = k < 0.32 ? lerp(2600, 1000, eout(k / 0.32)) : k < 0.7 ? lerp(1000, 760, seg(k, 0.32, 0.7)) : lerp(760, 330, seg(k, 0.7, 1) ** 1.5)
+      const spin = (k - 0.45) * 0.3
+      x.globalAlpha = eout(seg(k, 0, 0.14)) * (1 - seg(k, 0.8, 1))
+      x.textAlign = 'center'
+      x.textBaseline = 'alphabetic'
+      const size = phone ? 0.46 : 0.86 // of the 40px lettering
+      ;[...labels].sort((a, b) => (phone ? b.tall[3] - a.tall[3] : b.wide[3] - a.wide[3])).forEach((b) => {
+        const [bx, by, tilt, far] = phone ? b.tall : b.wide
+        const cx = bx * Math.cos(spin) - by * Math.sin(spin)
+        const cy = bx * Math.sin(spin) + by * Math.cos(spin)
+        const an = (tilt * Math.PI) / 180 + spin * 0.6
+        const lean = bx > 0 ? -0.42 : 0.42 // the outer end comes towards you
+        const [ca, sa] = [Math.cos(an) * size, Math.sin(an) * size]
+        // a point on the label (u along the text, v down) → the screen
+        const put = (u, v) => {
+          const f = (HOME / (Z + far + lean * u * size)) * unit
+          return [pw / 2 + (cx + u * ca - v * sa) * f, ph / 2 + (cy + u * sa + v * ca) * f]
+        }
+        const hw = b.w / 2 + 34
+        const hh = 34
+        const plate = (drop) => {
+          x.beginPath()
+          const R = 9
+          ;[[hw - R, -hh + R, -90], [hw - R, hh - R, 0], [-hw + R, hh - R, 90], [-hw + R, -hh + R, 180]].forEach(([u, v, from]) => {
+            for (let i = 0; i <= 6; i++) {
+              const t = ((from + i * 15) * Math.PI) / 180
+              x.lineTo(...put(u + Math.cos(t) * R, v + Math.sin(t) * R + drop))
+            }
+          })
+          x.closePath()
+          x.fill()
+        }
+        x.setTransform(1, 0, 0, 1, 0, 0)
+        x.fillStyle = 'rgba(8,8,8,.28)'
+        plate(9)
+        x.fillStyle = '#f3f3f0'
+        plate(0)
+        x.fillStyle = '#0b0b0c'
+        x.font = FACE
+        b.letters.forEach(({ ch, at }) => {
+          const u = at - b.w / 2
+          const o = put(u, 14)
+          const a = put(u + 1, 14)
+          const d = put(u, 15)
+          x.setTransform(a[0] - o[0], a[1] - o[1], d[0] - o[0], d[1] - o[1], o[0], o[1])
+          x.fillText(ch, 0, 0)
+        })
+      })
+    }
+    raf = requestAnimationFrame(draw)
+    return () => { cancelAnimationFrame(raf); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height) }
+  }, [active, state])
+  return <canvas ref={ref} className="solve__labels" />
 }
 
 function Liquid({ state }) {
@@ -184,6 +196,17 @@ const COLS = 156 // around the spiral, 52 per arm
 const FALL = 64
 const ACROSS = [-1, -0.9, -0.72, -0.54, -0.46, -0.38, -0.3, -0.22, 0, 0.3, 0.6, 0.82, 0.94, 1]
 const smooth = (v, a, b) => { const k = seg(v, a, b); return k * k * (3 - 2 * k) }
+// where the columns sit around the spiral: crowded along both edges of each arm, to keep those crisp
+const PHASE = (() => {
+  const per = COLS / 3
+  const near = (x, c) => Math.exp(-(((x - c) / 0.2) ** 2))
+  const steps = Array.from({ length: 2000 }, (_, i) => { const x = (i / 2000) * Math.PI * 2; return 1 + 6 * (near(x, 0.2) + near(x, Math.PI * 2 + 0.2) + near(x, Math.PI - 0.2)) })
+  const all = steps.reduce((a, b) => a + b)
+  const one = []
+  let sum = 0
+  steps.forEach((v, i) => { if (one.length < per && sum >= (one.length / per) * all) one.push((i / 2000) * Math.PI * 2); sum += v })
+  return [0, 1, 2].flatMap((arm) => one.map((x) => x + arm * Math.PI * 2))
+})()
 const SUN = new THREE.Vector3(-0.45, 0.8, 0.5).normalize()
 
 function SoftLiquid({ state }) {
@@ -237,11 +260,12 @@ function SoftLiquid({ state }) {
       const x1 = seg(r, 0.02, 0.35)
       const dBody = (6 * x1 * (1 - x1)) / 0.33 * fade - 0.42 * body
       const well = Math.exp(-r * 1.75)
+      const soft = 0.085 / (1 + 1.6 * r)
       const hole = lerp(1, 0.12, Math.exp(-r * 5) * amp)
       const edge = (1 - smooth(r, 1.5, 3.3)) * (0.25 + 0.75 * amp)
       const turn = (-6.5 * lr - T * 1.9) / 3
       for (let i = 0; i < COLS; i++, k += 3) {
-        const ph = (i / COLS) * Math.PI * 6
+        const ph = PHASE[i]
         const a = ph / 3 + turn
         const ca = Math.cos(a)
         const sa = Math.sin(a)
@@ -267,7 +291,7 @@ function SoftLiquid({ state }) {
         q.normalize()
         const dn = 2 * (q.x * nx + q.y * nl + q.z * nz)
         const sp = Math.max(0, (q.x - dn * nx) * SUN.x + (q.y - dn * nl) * SUN.y + (q.z - dn * nz) * SUN.z) ** 38 * 0.85 * amp
-        const t = smooth(ridge, 0.42, 0.8) * amp
+        const t = smooth(ridge, 0.6 - soft, 0.6 + soft) * amp
         const e = edge * edge
         const back = 0.031 * (1 - edge) // the page's black shows through at the rim
         C[k] = Math.min(1, (lerp(0.045, 0.8, t) * dif + sp) * hole * e + back)
@@ -312,9 +336,11 @@ export default function Vortex3D({ state, active, lite }) {
     return () => { on = false }
   }, [])
   return (
-    <Stage3D active={active} camera={{ fov: 34, near: 1, far: 20000, position: [0, 0, 0] }} dpr={lite ? 0.8 : 1} gl={PLAIN}>
-      <Pour state={state} />
-      {font && <Tags state={state} />}
-    </Stage3D>
+    <>
+      <Stage3D active={active} camera={{ fov: 34, near: 1, far: 20000, position: [0, 0, 0] }} dpr={lite ? 0.8 : 1} gl={PLAIN}>
+        <Pour state={state} />
+      </Stage3D>
+      {font && <Labels state={state} active={active} />}
+    </>
   )
 }
