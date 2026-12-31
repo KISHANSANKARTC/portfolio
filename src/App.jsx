@@ -13,6 +13,7 @@ import { CompanyStory, ProcessRace, Savings } from './components/Automate.jsx'
 import { MissingGear, HowIHelp } from './components/WhyMe.jsx'
 import Solve from './components/Solve.jsx'
 import Reasons from './components/Reasons.jsx'
+import Footer, { Mail } from './components/Footer.jsx'
 import Guard from './components/Guard.jsx'
 import Icon, { STACK_ICONS } from './components/Icon.jsx'
 
@@ -91,8 +92,13 @@ export default function App() {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scroll.progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       if (bar) bar.style.transform = `scaleX(${scroll.progress})`
-      const fr = document.querySelector('.film')?.getBoundingClientRect()
-      const onFilm = !!fr && fr.top < 40 && fr.bottom > 40
+      // the menu turns dark over the lime parts of the page
+      const [onFilmSection, onFoot] = ['.film', '.foot'].map((q) => {
+        const r = document.querySelector(q)?.getBoundingClientRect()
+        return !!r && r.top < 40 && r.bottom > 40
+      })
+      const onFilm = onFilmSection || onFoot
+      nav?.classList.toggle('on-foot', onFoot)
       nav?.classList.toggle('on-lime', onFilm)
       nav?.classList.toggle('on-light', onFilm || (!!hero && window.scrollY < hero.offsetHeight - 60) || !!document.querySelector('.solve[data-light="1"]'))
     }
@@ -150,7 +156,9 @@ export default function App() {
         gsap.fromTo(ic.querySelectorAll('path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, stagger: 0.12, ease: 'power2.inOut', scrollTrigger: { trigger: ic, start: 'top 90%' } })
       })
       // giant footer name
-      gsap.from('.giant span', { yPercent: 100, ease: 'none', stagger: 0.04, scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: true } })
+      gsap.from('.giant span', { yPercent: 105, ease: 'none', stagger: 0.05, scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: true } })
+      // the lime panel widens to the edges as it arrives
+      gsap.fromTo('.foot', { clipPath: 'inset(0% 5% 0% 5% round 56px 56px 0px 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 56px 56px 0px 0px)', ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'top 45%', scrub: true } })
     }, root)
 
     // Split headings into letters only once the web fonts have loaded; splitting earlier
@@ -425,7 +433,7 @@ export default function App() {
         <section id="contact" className="contact">
           <p className="statement" data-reveal>{profile.statement}</p>
           <h2 className="big chrome" data-split>Let’s build it.</h2>
-          <a className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email}</a>
+          <Mail />
           <div className="contact__row" data-stagger>
             <a className="btn" data-magnetic href={`mailto:${profile.email}?subject=Let's%20talk%20about%20AI%20automation`}>Send a message ↗</a>
             <a className="round" data-magnetic href={profile.cv} target="_blank" rel="noreferrer">View CV ↗</a>
@@ -433,14 +441,7 @@ export default function App() {
           </div>
         </section>
 
-        <footer className="foot">
-          <div className="foot__row">
-            <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span>{profile.titles.join(' · ')}</span>
-            <a href="#top" onClick={go('top')}>Back to top ↑</a>
-          </div>
-          <div className="giant chrome" aria-hidden="true">{'KISHAN'.split('').map((c, i) => <span key={i}>{c}</span>)}</div>
-        </footer>
+        <Footer nav={NAV} go={go} />
       </main>
     </div>
   )
