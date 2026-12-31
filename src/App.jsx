@@ -4,7 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, experience, marquee, stats, architectures, expertise, certifications, education } from './content.js'
 import { scroll, prefersReducedMotion } from './scroll.js'
-import { lazy3d, preload3d } from './lazy3d.js'
+import { lazy3d, preload3d, watchForUpdate } from './lazy3d.js'
 import { splitText, initCursor, initMagnetic, initSpotlight, initTilt } from './fx.js'
 import Work from './components/Work.jsx'
 import Demos from './components/Demos.jsx'
@@ -49,6 +49,7 @@ export default function App() {
   const [showLoader] = useState(() => !prefersReducedMotion())
 
   useEffect(preload3d, [])
+  useEffect(watchForUpdate, [])
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
@@ -72,6 +73,15 @@ export default function App() {
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
+    }
+
+    // a link such as /#projects opens at that section (a refresh keeps the visitor's place instead)
+    const jump = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1))
+      const el = id && document.getElementById(id)
+      if (!el || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return
+      if (lenis) lenis.scrollTo(el, { immediate: true, force: true })
+      else el.scrollIntoView()
     }
 
     const bar = document.querySelector('.progress')
@@ -110,6 +120,7 @@ export default function App() {
           .timeline()
           .to(n, { v: 100, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { const el = document.querySelector('.loader__n'); if (el) el.textContent = Math.round(n.v) } })
           .to('.loader__name', { opacity: 0, duration: 0.25 }, '-=0.2')
+          .add(jump)
           .to('.loader', {
             yPercent: -100,
             duration: 0.8,
@@ -147,6 +158,7 @@ export default function App() {
     let alive = true
     const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
     fontsReady.then(() => {
+      if (alive && reduced) jump()
       if (!alive || reduced) return
       ctx.add(() => {
         // chrome headings rise out of a clip mask as one piece (per-letter gradient text mis-paints in Chrome)
