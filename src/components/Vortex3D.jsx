@@ -192,6 +192,7 @@ function SoftLiquid({ state }) {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     geo.setIndex(idx)
+    geo.userData.live = true // reshaped every frame
     return geo
   }, [])
   const v = useMemo(() => Array.from({ length: 5 }, () => new THREE.Vector3()), [])

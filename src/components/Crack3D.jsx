@@ -17,7 +17,7 @@ const zig = (a) => Math.sin(a * 5 + 0.6) * 0.12 + Math.sin(a * 13 + 1) * 0.05 + 
 
 // One half of a rounded black box: thick walls and a broken rim between inside and outside.
 function halfBox(sign, soft) {
-  const seg = soft ? 96 : 240
+  const seg = soft ? 104 : 240
   const make = (rows, point) => {
     const pos = []
     const idx = []
@@ -35,8 +35,11 @@ function halfBox(sign, soft) {
     g.computeVertexNormals()
     return g
   }
-  const at = (h, v, a) => {
-    const t = (v * Math.PI) / 2
+  // with fewer points to spend, put most of them on the rounded corners
+  const crowd = (x) => (soft ? x + 0.19 * Math.sin(4 * x) : x)
+  const at = (h, v, angle) => {
+    const a = crowd(angle)
+    const t = crowd((v * Math.PI) / 2)
     const d = [Math.cos(a) * Math.sin(t), Math.cos(t), Math.sin(a) * Math.sin(t)]
     // rounded cube: the p-norm pulls the sphere out to flat faces with soft corners
     const n = h / (Math.abs(d[0]) ** 14 + Math.abs(d[1]) ** 14 + Math.abs(d[2]) ** 14) ** (1 / 14)
@@ -57,7 +60,7 @@ function halfBox(sign, soft) {
     }
   }
   outer.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-  return { outer, inner: make(soft ? 10 : 40, (v, a) => at(INNER, v, a)), rim: make(1, (v, a) => at(lerp(INNER, OUT, v), 1, a)) }
+  return { outer, inner: make(soft ? 8 : 40, (v, a) => at(INNER, v, a)), rim: make(1, (v, a) => at(lerp(INNER, OUT, v), 1, a)) }
 }
 
 function questionTexture() {
@@ -120,6 +123,7 @@ function Shot({ film }) {
   const drops = useRef()
   const shadow = useRef()
   const geo = useMemo(() => [halfBox(1, soft), halfBox(-1, soft)], [soft])
+  const lining = useRef([])
   const maps = useMemo(() => SLOTS.map((_, i) => numberTexture(i + 1)), [])
   const mats = useMemo(() => ({
     out: new THREE.MeshStandardMaterial({ map: questionTexture(), roughness: 0.42, metalness: 0.15, side: THREE.DoubleSide }),
@@ -152,6 +156,7 @@ function Shot({ film }) {
     // the box trembles, then splits
     const shake = still ? 0 : smoothstep(p, 0.04, 0.16) * (1 - smoothstep(p, 0.2, 0.34)) * 0.035
     halves.forEach((h, k) => {
+      lining.current[k].visible = p > 0.18 // nothing to see inside while it is shut
       const dir = k ? -1 : 1
       const sc = S * lerp(1, phone ? 0.42 : 0.6, open)
       const gap = open * (phone ? 0.7 : 1.25) * S * R * 0.72
@@ -252,8 +257,10 @@ function Shot({ film }) {
       {halves.map((h, k) => (
         <group key={k} ref={h}>
           <mesh geometry={geo[k].outer} material={mats.out} />
-          <mesh geometry={geo[k].inner} material={mats.inn} />
-          <mesh geometry={geo[k].rim} material={mats.rim} />
+          <group ref={(el) => (lining.current[k] = el)}>
+            <mesh geometry={geo[k].inner} material={mats.inn} />
+            <mesh geometry={geo[k].rim} material={mats.rim} />
+          </group>
         </group>
       ))}
       {SLOTS.map((_, i) => (
